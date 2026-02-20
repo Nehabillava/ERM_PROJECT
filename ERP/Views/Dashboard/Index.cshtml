@@ -1,0 +1,132 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>ERM Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+        }
+
+        .navbar {
+            background: #1a73e8;
+            color: white;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .navbar h1 {
+                font-size: 20px;
+            }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+            .nav-right span {
+                font-size: 14px;
+            }
+
+        .logout {
+            background: white;
+            color: #1a73e8;
+            padding: 7px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: white;
+            height: calc(100vh - 52px);
+            position: fixed;
+            padding: 20px 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+        }
+
+        .menu-item {
+            padding: 12px 24px;
+            font-size: 14px;
+            color: #444;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: block;
+            text-decoration: none;
+        }
+
+            .menu-item:hover {
+                background: #f0f2f5;
+                color: #1a73e8;
+            }
+
+            .menu-item.active {
+                background: #e8f0fe;
+                color: #1a73e8;
+                font-weight: 600;
+            }
+
+        .content {
+            margin-left: 220px;
+            padding: 32px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+            .welcome h2 {
+                font-size: 22px;
+                color: #1a1a1a;
+                margin-bottom: 8px;
+            }
+
+            .welcome p {
+                color: #888;
+                font-size: 14px;
+            }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>ERM — Enterprise Risk Management</h1>
+        <div class="nav-right">
+            <span>👤 @Context.Session.GetString("Username")</span>
+            <a href="/Login/Logout" class="logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <a class="menu-item active" href="#">🏠 Dashboard</a>
+        <a class="menu-item" href="#">🏢 Business Units</a>
+        <a class="menu-item" href="#">⚠️ Risk Register</a>
+        <a class="menu-item" href="#">📊 Risk Assessment</a>
+        <a class="menu-item" href="#">📋 Reports</a>
+    </div>
+
+    <div class="content">
+        <div class="welcome">
+            <h2>Welcome back, @Context.Session.GetString("Username")! 👋</h2>
+            <p>You are logged into the Enterprise Risk Management System.</p>
+        </div>
+    </div>
+</body>
+</html>
