@@ -1,132 +1,111 @@
 ﻿@{
     Layout = null;
 }
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="utf-8" />
     <title>ERM Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #f0f2f5;
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: #eef1f6;
         }
 
-        .navbar {
+        .topbar {
+            height: 60px;
             background: #1a73e8;
             color: white;
-            padding: 14px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 0 25px;
         }
 
-            .navbar h1 {
-                font-size: 20px;
-            }
-
-        .nav-right {
+        .user-section {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 15px;
         }
 
-            .nav-right span {
-                font-size: 14px;
-            }
-
-        .logout {
+        .logout-btn {
             background: white;
             color: #1a73e8;
-            padding: 7px 16px;
+            padding: 6px 14px;
             border-radius: 6px;
             text-decoration: none;
             font-weight: 600;
-            font-size: 14px;
         }
 
         .sidebar {
-            width: 220px;
+            width: 240px;
             background: white;
-            height: calc(100vh - 52px);
+            height: calc(100vh - 60px);
             position: fixed;
-            padding: 20px 0;
+            top: 60px;
+            padding-top: 20px;
             box-shadow: 2px 0 8px rgba(0,0,0,0.05);
         }
 
         .menu-item {
-            padding: 12px 24px;
-            font-size: 14px;
-            color: #444;
-            cursor: pointer;
-            transition: background 0.2s;
             display: block;
+            padding: 14px 25px;
             text-decoration: none;
+            color: #444;
+            font-size: 14px;
+            transition: 0.2s;
         }
 
             .menu-item:hover {
-                background: #f0f2f5;
-                color: #1a73e8;
-            }
-
-            .menu-item.active {
                 background: #e8f0fe;
                 color: #1a73e8;
-                font-weight: 600;
             }
 
         .content {
-            margin-left: 220px;
-            padding: 32px;
+            margin-left: 240px;
+            margin-top: 60px;
+            padding: 30px;
         }
 
-        .welcome {
+        .card {
             background: white;
-            padding: 28px;
+            padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-            .welcome h2 {
-                font-size: 22px;
-                color: #1a1a1a;
-                margin-bottom: 8px;
-            }
-
-            .welcome p {
-                color: #888;
-                font-size: 14px;
+            .card h2 {
+                margin-bottom: 10px;
             }
     </style>
 </head>
+
 <body>
-    <div class="navbar">
-        <h1>ERM — Enterprise Risk Management</h1>
-        <div class="nav-right">
-            <span>👤 @Context.Session.GetString("Username")</span>
-            <a href="/Login/Logout" class="logout">Logout</a>
+
+    <div class="topbar">
+        <div><strong>ERM System</strong></div>
+
+        <div class="user-section">
+            <span>👤 @ViewBag.Username</span>
+            <a href="/Dashboard/Logout" class="logout-btn">Logout</a>
         </div>
     </div>
 
     <div class="sidebar">
-        <a class="menu-item active" href="#">🏠 Dashboard</a>
-        <a class="menu-item" href="#">🏢 Business Units</a>
-        <a class="menu-item" href="#">⚠️ Risk Register</a>
-        <a class="menu-item" href="#">📊 Risk Assessment</a>
-        <a class="menu-item" href="#">📋 Reports</a>
+        <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
+        <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
     </div>
 
     <div class="content">
-        <div class="welcome">
-            <h2>Welcome back, @Context.Session.GetString("Username")! 👋</h2>
-            <p>You are logged into the Enterprise Risk Management System.</p>
+        <div class="card">
+            <h2>Welcome, @ViewBag.Username 👋</h2>
+            <p>You are logged in successfully.</p>
+            <p>Your User ID: @ViewBag.UserId</p>
         </div>
     </div>
+
 </body>
 </html>

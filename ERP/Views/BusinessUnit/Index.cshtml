@@ -1,0 +1,182 @@
+﻿@model List<ERP.Models.BusinessUnitModel>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Business Unit Master</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: #eef1f6;
+        }
+
+        .topbar {
+            height: 60px;
+            background: #1a73e8;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #1a73e8;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: white;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            padding-top: 20px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+        }
+
+        .menu-item {
+            display: block;
+            padding: 14px 25px;
+            text-decoration: none;
+            color: #444;
+            font-size: 14px;
+        }
+
+            .menu-item:hover {
+                background: #e8f0fe;
+                color: #1a73e8;
+            }
+
+            .menu-item.active {
+                background: #e8f0fe;
+                color: #1a73e8;
+                font-weight: 600;
+            }
+
+        .content {
+            margin-left: 240px;
+            margin-top: 60px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            background: #1a73e8;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f4f6f9;
+            text-align: left;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status-active {
+            color: green;
+            font-weight: 600;
+        }
+
+        .status-inactive {
+            color: red;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div><strong>ERM System</strong></div>
+        <div>
+            👤 @Context.Session.GetString("Username")
+            &nbsp;&nbsp;
+            <a href="/Dashboard/Logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
+        <a href="/BusinessUnit/Index" class="menu-item active">🏢 Business Unit Master</a>
+    </div>
+
+    <div class="content">
+        <div class="card">
+
+            <div class="header-row">
+                <h2>Business Unit Master</h2>
+                <a href="#" class="add-btn">+ Add New</a>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>BU ID</th>
+                        <th>BU Name</th>
+                        <th>Short Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bu in Model)
+                    {
+                        <tr>
+                            <td>@bu.BUId</td>
+                            <td>@bu.BUName</td>
+                            <td>@bu.BUShortName</td>
+                            <td class="@(bu.Status == "Active" ? "status-active" : "status-inactive")">
+                                @bu.Status
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</body>
+</html>

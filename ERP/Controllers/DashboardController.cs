@@ -6,10 +6,24 @@ namespace ERP.Controllers
     {
         public IActionResult Index()
         {
-            if (HttpContext.Session.GetInt32("UserId") == null)
+            var username = HttpContext.Session.GetString("Username");
+            var userId = HttpContext.Session.GetInt32("UserId");
+
+            if (string.IsNullOrEmpty(username))
+            {
                 return RedirectToAction("Index", "Login");
+            }
+
+            ViewBag.Username = username;
+            ViewBag.UserId = userId;
 
             return View();
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Index", "Login");
         }
     }
 }
