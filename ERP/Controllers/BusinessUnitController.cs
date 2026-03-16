@@ -13,8 +13,12 @@ namespace ERP.Controllers
             _connString = configuration.GetConnectionString("DefaultConnection");
         }
 
+        // =============================
+        // LOAD BUSINESS UNIT LIST
+        // =============================
         public async Task<IActionResult> Index()
         {
+            // Check if user logged in
             if (string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
                 return RedirectToAction("Index", "Login");
 
@@ -23,7 +27,10 @@ namespace ERP.Controllers
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
-            var cmd = new MySqlCommand("SELECT * FROM BU_Master", conn);
+            var cmd = new MySqlCommand(
+                "SELECT BUId, BUName, BUShortName, Status FROM BU_Master",
+                conn);
+
             var reader = await cmd.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
@@ -38,6 +45,55 @@ namespace ERP.Controllers
             }
 
             return View(list);
+        }
+
+        // =============================
+        // SAVE (INSERT OR UPDATE)
+        // =============================
+        [HttpPost]
+        public async Task<IActionResult> Save(BusinessUnitModel model)
+        {
+            using var conn = new MySqlConnection(_connString);
+            await conn.OpenAsync();
+
+            if (string.IsNullOrEmpty(model.BUId))
+            {
+                // Generate next BUId (BU001, BU002, BU003...)
+                var getIdCmd = new MySqlCommand(
+                    "SELECT IFNULL(MAX(CAST(SUBSTRING(BUId,3) AS UNSIGNED)),0)+1 FROM BU_Master",
+                    conn);
+
+                var nextId = Convert.ToInt32(await getIdCmd.ExecuteScalarAsync());
+                string newBUId = "BU" + nextId.ToString("D3");
+
+                // INSERT NEW BUSINESS UNIT
+                var cmd = new MySqlCommand(
+                    "INSERT INTO BU_Master (BUId, BUName, BUShortName, Status) VALUES (@id,@name,@short,@status)",
+                    conn);
+
+                cmd.Parameters.AddWithValue("@id", newBUId);
+                cmd.Parameters.AddWithValue("@name", model.BUName);
+                cmd.Parameters.AddWithValue("@short", model.BUShortName);
+                cmd.Parameters.AddWithValue("@status", model.Status);
+
+                await cmd.ExecuteNonQueryAsync();
+            }
+            else
+            {
+                // UPDATE EXISTING BUSINESS UNIT
+                var cmd = new MySqlCommand(
+                    "UPDATE BU_Master SET BUName=@name, BUShortName=@short, Status=@status WHERE BUId=@id",
+                    conn);
+
+                cmd.Parameters.AddWithValue("@id", model.BUId);
+                cmd.Parameters.AddWithValue("@name", model.BUName);
+                cmd.Parameters.AddWithValue("@short", model.BUShortName);
+                cmd.Parameters.AddWithValue("@status", model.Status);
+
+                await cmd.ExecuteNonQueryAsync();
+            }
+
+            return RedirectToAction("Index");
         }
     }
 }

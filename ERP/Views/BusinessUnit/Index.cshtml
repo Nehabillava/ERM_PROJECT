@@ -15,6 +15,7 @@
             margin: 0;
             font-family: 'Segoe UI';
             background: #eef1f6;
+            overflow-y: scroll;
         }
 
         .topbar {
@@ -25,6 +26,11 @@
             justify-content: space-between;
             align-items: center;
             padding: 0 25px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
         }
 
         .logout-btn {
@@ -39,9 +45,10 @@
         .sidebar {
             width: 240px;
             background: white;
-            height: calc(100vh - 60px);
             position: fixed;
             top: 60px;
+            left: 0;
+            bottom: 0;
             padding-top: 20px;
             box-shadow: 2px 0 8px rgba(0,0,0,0.05);
         }
@@ -67,15 +74,15 @@
 
         .content {
             margin-left: 240px;
-            margin-top: 60px;
             padding: 30px;
+            margin-top: 80px;
         }
 
         .card {
             background: white;
-            padding: 25px;
+            padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
         }
 
         .header-row {
@@ -94,25 +101,33 @@
             font-size: 14px;
         }
 
+            .add-btn:hover {
+                background: #0f5bd3;
+                cursor: pointer;
+            }
+
         table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             font-size: 14px;
         }
 
         th {
-            background: #f4f6f9;
+            background: #f7f9fc;
             text-align: left;
-            padding: 12px;
+            padding: 14px;
+            font-weight: 600;
+            top: 0;
         }
 
         td {
-            padding: 12px;
+            padding: 14px;
             border-bottom: 1px solid #eee;
         }
 
-        tr:hover {
-            background: #fafafa;
+        tbody tr:hover {
+            background: #eef4ff;
         }
 
         .status-active {
@@ -123,6 +138,205 @@
         .status-inactive {
             color: red;
             font-weight: 600;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.45);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white;
+            width: 420px;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: -25px -25px 20px -25px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg,#1a73e8,#4e73df);
+            color: white;
+            border-radius: 14px 14px 0 0;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+            .form-group label {
+                font-size: 13px;
+                font-weight: 600;
+                color: #444;
+            }
+
+            .form-group input,
+            .form-group select {
+                width: 100%;
+                padding: 12px;
+                margin-top: 6px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                font-size: 14px;
+                height: 42px;
+                box-sizing: border-box;
+                transition: all 0.2s ease;
+            }
+
+            .form-group select {
+                appearance: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                background-color: white;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5l6 6 6-6' stroke='%23666' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                background-size: 12px;
+                padding-right: 35px;
+            }
+
+            .form-group input:focus,
+            .form-group select:focus {
+                border-color: #1a73e8;
+                box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+                outline: none;
+            }
+
+        .modal-buttons {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        option {
+            background: white;
+            color: #333;
+        }
+
+        select:focus option:checked {
+            background: #e8f0fe;
+        }
+
+        .save-btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #e5e5e5;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+        }
+
+        .save-btn:hover {
+            background: #0f5bd3;
+        }
+
+        .cancel-btn:hover {
+            background: #ccc;
+        }
+
+        .edit-btn {
+            background: #f0f4ff;
+            border: 1px solid #d0dbff;
+            color: #1a73e8;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .edit-btn:hover {
+                background: #1a73e8;
+                color: white;
+                border-color: #1a73e8;
+            }
+
+            .edit-btn:active {
+                transform: scale(0.95);
+            }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            border-radius: 20px;
+            transition: background 0.25s ease;
+        }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 16px;
+                width: 16px;
+                left: 2px;
+                bottom: 2px;
+                background: white;
+                border-radius: 50%;
+                transition: 0.3s;
+            }
+
+        input:checked + .slider {
+            background: #1a73e8;
+        }
+
+            input:checked + .slider:before {
+                transform: translateX(20px);
+            }
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        #searchInput {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 250px;
         }
     </style>
 </head>
@@ -148,7 +362,13 @@
 
             <div class="header-row">
                 <h2>Business Unit Master</h2>
-                <a href="#" class="add-btn">+ Add New</a>
+                <button class="add-btn" onclick="openAddModal()">+ Add New</button>
+            </div>
+
+            <div class="table-tools">
+
+                <input type="text" id="searchInput" placeholder="Search business unit...">
+
             </div>
 
             <table>
@@ -158,6 +378,7 @@
                         <th>BU Name</th>
                         <th>Short Name</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -167,8 +388,21 @@
                             <td>@bu.BUId</td>
                             <td>@bu.BUName</td>
                             <td>@bu.BUShortName</td>
-                            <td class="@(bu.Status == "Active" ? "status-active" : "status-inactive")">
-                                @bu.Status
+                            <td>
+                                <label class="switch">
+                                    <input type="checkbox" @(bu.Status == "Active" ? "checked" : "")>
+                                    <span class="slider"></span>
+                                </label>
+                            </td>
+
+                            <td>
+                                <button class="edit-btn"
+                                        data-id="@bu.BUId"
+                                        data-name="@bu.BUName"
+                                        data-short="@bu.BUShortName"
+                                        onclick="editBU(this)">
+                                    Edit
+                                </button>
                             </td>
                         </tr>
                     }
@@ -178,5 +412,115 @@
         </div>
     </div>
 
+    <div id="buModal" class="modal-overlay">
+
+        <div class="modal-box">
+
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Business Unit</h3>
+                <span class="close-btn" onclick="closeModal()">✖</span>
+            </div>
+
+            <form method="post" action="/BusinessUnit/Save" autocomplete="off">
+
+                <input type="hidden" name="BUId" id="buId" />
+
+                <div class="form-group">
+                    <label>Business Unit Name</label>
+                    <input type="text" name="BUName" id="buName" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>Short Name</label>
+                    <input type="text" name="BUShortName" id="buShortName" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="Status" id="buStatus">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="save-btn">Save</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            var searchInput = document.getElementById("searchInput");
+
+            if (searchInput) {
+                searchInput.addEventListener("keyup", function () {
+
+                    var filter = this.value.toLowerCase();
+                    var rows = document.querySelectorAll("tbody tr");
+
+                    rows.forEach(function (row) {
+
+                        var text = row.innerText.toLowerCase();
+
+                        if (text.includes(filter)) {
+                            row.style.display = "";
+                        } else {
+                            row.style.display = "none";
+                        }
+
+                    });
+
+                });
+            }
+
+        });
+
+        function openAddModal() {
+
+            document.getElementById("modalTitle").innerText = "Add Business Unit";
+
+            document.getElementById("buId").value = "";
+            document.getElementById("buName").value = "";
+            document.getElementById("buShortName").value = "";
+            document.getElementById("buStatus").value = "Active";
+
+            document.getElementById("buModal").style.display = "flex";
+        }
+
+        function editBU(btn) {
+
+            var row = btn.closest("tr");
+
+            var id = btn.getAttribute("data-id");
+            var name = btn.getAttribute("data-name");
+            var shortname = btn.getAttribute("data-short");
+
+            // get toggle value from table
+            var toggle = row.querySelector("input[type='checkbox']");
+            var status = toggle.checked ? "Active" : "Inactive";
+
+            document.getElementById("modalTitle").innerText = "Edit Business Unit";
+
+            document.getElementById("buId").value = id;
+            document.getElementById("buName").value = name;
+            document.getElementById("buShortName").value = shortname;
+            document.getElementById("buStatus").value = status;
+
+            document.getElementById("buModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("buModal").style.display = "none";
+        }
+
+    </script>
 </body>
 </html>
