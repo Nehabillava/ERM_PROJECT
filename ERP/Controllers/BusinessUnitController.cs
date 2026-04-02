@@ -10,7 +10,7 @@ namespace ERP.Controllers
 
         public BusinessUnitController(IConfiguration configuration)
         {
-            _connString = configuration.GetConnectionString("DefaultConnection");
+            _connString = configuration.GetConnectionString("DefaultConnection")!;
         }
 
         // =============================
@@ -92,6 +92,19 @@ namespace ERP.Controllers
 
                 await cmd.ExecuteNonQueryAsync();
             }
+
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> Delete(string id)
+        {
+            using var conn = new MySqlConnection(_connString);
+            await conn.OpenAsync();
+
+            var cmd = new MySqlCommand("DELETE FROM BU_Master WHERE BUId = @id", conn);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            await cmd.ExecuteNonQueryAsync();
 
             return RedirectToAction("Index");
         }

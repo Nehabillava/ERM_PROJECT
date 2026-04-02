@@ -1,0 +1,129 @@
+﻿@model ERP.Models.RiskEntryModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Risk Entry</title>
+    <style>
+        body { font-family: Segoe UI; background: #eef1f6; margin:0; }
+        .container { padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; }
+
+        .page {
+            padding: 20px 30px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #1a73e8;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <h1 class="page-title">⚠️ Risk Entry</h1>
+        <div class="container">
+            <a href="/RiskEntry/Create"
+               style="background:#1a73e8; color:white; padding:8px 14px; text-decoration:none; border-radius:6px; display:inline-block; margin-bottom:15px;">
+                + Add Risk
+            </a>
+            <div class="card">
+
+                <h2>Risk Entry</h2>
+
+                <form method="post" action="/RiskEntry/Save">
+
+                    <label>Company</label>
+                    <select name="Company" required>
+                        <option value="">-- Select Company --</option>
+
+                        @foreach (var item in ViewBag.Companies)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>                    <input type="text" name="Department" placeholder="Department" required />
+
+                    <label>Risk Category</label>
+                    <select name="RiskCategory">
+                        <option value="">-- Select Category --</option>
+
+                        @foreach (var item in ViewBag.Categories)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>                    <input type="text" name="RiskSubCategory" placeholder="Risk Sub Category" />
+
+                    <input type="text" name="RiskTitle" placeholder="Risk Title" />
+                    <textarea name="RiskDescription" placeholder="Description"></textarea>
+
+                    <label>Impact</label>
+                    <select name="Impact">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+
+                    <label>Likelihood</label>
+                    <select name="Likelihood">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+
+                    <label>Risk-Rating</label>
+                    <select name="RiskRating">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+
+                    <textarea name="MitigationPlan" placeholder="Mitigation Plan"></textarea>
+
+                    <input type="text" name="RiskOwner" placeholder="Risk Owner" />
+                    <input type="text" name="RiskChampion" placeholder="Risk Champion" />
+
+                    <input type="date" name="TargetDate" />
+
+                    <select name="ReviewFrequency">
+                        <option>Monthly</option>
+                        <option>Quarterly</option>
+                    </select>
+
+                    <select name="Status">
+                        <option>Not Started</option>
+                        <option>In Progress</option>
+                        <option>Closed</option>
+                    </select>
+
+                    <button type="submit">Save Risk</button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

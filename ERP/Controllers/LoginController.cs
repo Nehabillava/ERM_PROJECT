@@ -12,7 +12,7 @@ namespace ERP.Controllers
 
         public LoginController(IConfiguration configuration)
         {
-            _connString = configuration.GetConnectionString("DefaultConnection");
+            _connString = configuration.GetConnectionString("DefaultConnection")!;
         }
 
         [HttpGet]
@@ -24,7 +24,7 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(LoginModel model)
         {
-            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
 
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
@@ -45,9 +45,8 @@ namespace ERP.Controllers
 
             await reader.ReadAsync();
             int userId = reader.GetInt32("UserId");
-            string dbPassword = reader.IsDBNull(reader.GetOrdinal("Password")) ? null : reader.GetString("Password");
             string loginType = reader.GetString("LoginType");
-            string status = reader.GetString("Status");
+            string? dbPassword = reader.IsDBNull(reader.GetOrdinal("Password")) ? null : reader.GetString("Password"); string status = reader.GetString("Status");
             int failedAttempts = reader.GetInt32("FailedAttempts");
             bool isLocked = reader.GetBoolean("IsLocked");
             await reader.CloseAsync();
@@ -142,7 +141,7 @@ namespace ERP.Controllers
         {
             using var cmd = new MySqlCommand("sp_InsertLoginAudit", conn);
             cmd.CommandType = System.Data.CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("p_UserId", (object)userId ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_UserId", userId.HasValue ? userId.Value : DBNull.Value);
             cmd.Parameters.AddWithValue("p_Username", username);
             cmd.Parameters.AddWithValue("p_LoginType", loginType);
             cmd.Parameters.AddWithValue("p_Status", status);
