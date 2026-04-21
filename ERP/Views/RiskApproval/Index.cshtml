@@ -1,0 +1,178 @@
+﻿@{
+    ViewData["Title"] = "Risk Approval";
+}
+
+<style>
+    .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .label {
+        font-weight: 600;
+    }
+
+    .badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        color: white;
+    }
+
+    .badge-warning {
+        background: orange;
+    }
+
+    .badge-info {
+        background: #17a2b8;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: none;
+        color: white;
+        cursor: pointer;
+    }
+
+    .btn-success {
+        background: #28a745;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th, td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+
+    th {
+        background: #2c2f33;
+        color: white;
+    }
+</style>
+
+<h2>Risk Approval</h2>
+
+<!-- 🔹 Risk Details -->
+<div class="card p-3 mb-3">
+    <div class="section-title">Risk Details</div>
+
+    <div class="grid">
+        <div><span class="label">Company:</span> MTL</div>
+        <div><span class="label">Department:</span> IT</div>
+        <div><span class="label">Impact:</span> High</div>
+
+        <div><span class="label">Category:</span> Operational</div>
+        <div><span class="label">Sub Category:</span> IT Infrastructure</div>
+        <div><span class="label">Risk Title:</span> Server Downtime</div>
+    </div>
+
+    <br />
+
+    <div>
+        <span class="label">Description:</span><br />
+        Risk of prolonged downtime due to power or hardware failure.
+    </div>
+
+    <br />
+
+    <div>
+        <span class="label">Mitigation Plan:</span><br />
+        Install redundant power systems and upgrade hardware.
+    </div>
+
+    <br />
+
+    <div class="grid">
+        <div>
+            <span class="label">Current Status:</span>
+            <span class="badge badge-warning">In Progress</span>
+        </div>
+        <div>
+            <span class="label">Approval Status:</span>
+            <span class="badge badge-info">Pending</span>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 Approval Action -->
+<div class="card p-3 mb-3">
+    <div class="section-title">Approval Action</div>
+
+    <form method="post">
+
+        <!-- TEMP RiskId -->
+        <input type="hidden" name="id" value="1" />
+
+        <textarea name="remarks"
+                  placeholder="Enter approval / rejection remarks"
+                  required></textarea>
+
+        <br /><br />
+
+        <button formaction="/RiskApproval/Approve"
+                class="btn btn-success">
+            Approve
+        </button>
+
+        <button formaction="/RiskApproval/Reject"
+                class="btn btn-danger">
+            Reject
+        </button>
+
+    </form>
+</div>
+
+<!-- 🔹 Approval History -->
+<div class="card p-3">
+    <div class="section-title">Approval History</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>By</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (ViewBag.History != null)
+            {
+                foreach (var item in ViewBag.History)
+                {
+                    <tr>
+                        <td>@item.Date</td>
+                        <td>@item.Action</td>
+                        <td>@item.By</td>
+                        <td>@item.Remarks</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
