@@ -76,7 +76,9 @@
 </head>
 
 <body>
-
+    @{
+        var role = Context.Session.GetString("Role");
+    }
     <div class="topbar">
         <div><strong>ERM System</strong></div>
 
@@ -88,7 +90,13 @@
 
     <div class="sidebar">
         <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
-        <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
+
+        @if (role == "Admin")
+        {
+            <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
+            <a href="/UserMaster/Index" class="menu-item">👥 User Master</a>
+        }
+
         <a href="/RiskEntry/Index" class="menu-item">⚠️ Risk Entry</a>
     </div>
 

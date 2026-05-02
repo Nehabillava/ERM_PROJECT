@@ -1,0 +1,68 @@
+﻿@model ERP.Models.UserMasterModel
+
+<div class="content">
+    <div class="card" style="max-width:500px; margin:auto;">
+
+        <h2 style="margin-bottom:20px;">Add User</h2>
+
+        <form method="post" action="/UserMaster/Save">
+
+            <div style="margin-bottom:15px;">
+                <label>Username</label><br />
+                <input type="text" name="Username" required
+                       style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;" />
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Password</label><br />
+                <input type="password" name="Password" required
+                       style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;" />
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Full Name</label><br />
+                <input type="text" name="FullName" required
+                       style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;" />
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Email</label><br />
+                <input type="email" name="Email" required
+                       style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;" />
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Mobile</label><br />
+                <input type="text" name="Mobile" required
+                       style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;" />
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label>Role</label><br />
+                <select name="Role"
+                        style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="Admin">Admin</option>
+                    <option value="RiskUser">Risk User</option>
+                    <option value="RiskOwner">Risk Owner</option>
+                    <option value="RiskChampion">Risk Champion</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label>Status</label><br />
+                <select name="Status"
+                        style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+
+            <button type="submit"
+                    style="background:#1a73e8; color:white; padding:10px 18px; border:none; border-radius:6px;">
+                Save User
+            </button>
+
+        </form>
+
+    </div>
+</div>

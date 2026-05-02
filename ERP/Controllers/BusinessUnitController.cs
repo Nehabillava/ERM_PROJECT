@@ -18,6 +18,13 @@ namespace ERP.Controllers
         // =============================
         public async Task<IActionResult> Index()
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            // 👉 ADD THIS CHECK
+            if (role != "Admin")
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
             // Check if user logged in
             if (string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
                 return RedirectToAction("Index", "Login");

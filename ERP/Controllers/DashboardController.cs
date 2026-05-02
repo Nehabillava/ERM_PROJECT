@@ -8,6 +8,7 @@ namespace ERP.Controllers
         {
             var username = HttpContext.Session.GetString("Username");
             var userId = HttpContext.Session.GetInt32("UserId");
+            string role = HttpContext.Session.GetString("Role");
 
             if (string.IsNullOrEmpty(username))
             {
@@ -16,6 +17,7 @@ namespace ERP.Controllers
 
             ViewBag.Username = username;
             ViewBag.UserId = userId;
+            ViewBag.Role = role;
 
             return View();
         }

@@ -46,7 +46,11 @@ namespace ERP.Controllers
             await reader.ReadAsync();
             int userId = reader.GetInt32("UserId");
             string loginType = reader.GetString("LoginType");
-            string? dbPassword = reader.IsDBNull(reader.GetOrdinal("Password")) ? null : reader.GetString("Password"); string status = reader.GetString("Status");
+            string? dbPassword = reader.IsDBNull(reader.GetOrdinal("Password")) ? null : reader.GetString("Password");
+            string status = reader.GetString("Status");
+            string role = reader.IsDBNull(reader.GetOrdinal("Role"))
+            ? ""
+            : reader.GetString("Role");
             int failedAttempts = reader.GetInt32("FailedAttempts");
             bool isLocked = reader.GetBoolean("IsLocked");
             await reader.CloseAsync();
@@ -95,6 +99,7 @@ namespace ERP.Controllers
             // Save session
             HttpContext.Session.SetInt32("UserId", userId);
             HttpContext.Session.SetString("Username", model.Username);
+            HttpContext.Session.SetString("Role", role);
 
             return RedirectToAction("Index", "Dashboard");
         }

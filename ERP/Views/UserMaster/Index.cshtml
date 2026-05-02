@@ -1,0 +1,51 @@
+﻿@model List<ERP.Models.UserMasterModel>
+
+<div class="page">
+
+    <h1>User Master</h1>
+
+    <a href="/UserMaster/Create"
+       style="background:#1a73e8; color:white; padding:8px 14px; text-decoration:none; border-radius:6px; display:inline-block; margin-bottom:15px;">
+        + Add User
+    </a>
+
+    <table style="width:100%; border-collapse: collapse; text-align:left;">
+        <thead>
+            <tr style="background:#f2f2f2;">
+                <th style="padding:12px;">User ID</th>
+                <th style="padding:12px;">Username</th>
+                <th style="padding:12px;">Full Name</th>
+                <th style="padding:12px;">Email</th>
+                <th style="padding:12px;">Mobile</th>
+                <th style="padding:12px;">Role</th>
+                <th style="padding:12px;">Status</th>
+                <th style="padding:12px;">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr style="border-bottom:1px solid #ddd;">
+                    <td style="padding:12px;">@user.UserId</td>
+                    <td style="padding:12px;">@user.Username</td>
+                    <td style="padding:12px;">@user.FullName</td>
+                    <td style="padding:12px;">@user.Email</td>
+                    <td style="padding:12px;">@user.Mobile</td>
+                    <td style="padding:12px;">@user.Role</td>
+                    <td style="padding:12px;">@user.Status</td>
+                    <td style="padding:12px;">
+                        <form method="post" action="/UserMaster/Delete" style="display:inline;">
+                            <input type="hidden" name="id" value="@user.UserId" />
+                            <button type="submit"
+                                    style="background:red; color:white; border:none; padding:6px 10px; border-radius:4px;">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

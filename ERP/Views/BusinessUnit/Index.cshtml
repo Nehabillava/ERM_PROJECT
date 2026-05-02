@@ -354,7 +354,10 @@
 
     <div class="sidebar">
         <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
-        <a href="/BusinessUnit/Index" class="menu-item active">🏢 Business Unit Master</a>
+        @if (ViewBag.Role == "Admin")
+        {
+            <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
+        }
     </div>
 
     <div class="content">
