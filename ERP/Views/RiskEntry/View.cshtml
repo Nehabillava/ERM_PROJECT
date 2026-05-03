@@ -1,0 +1,237 @@
+﻿@model ERP.Models.RiskEntryModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Risk Details</title>
+
+    <style>
+        body {
+            font-family: Inter, Segoe UI;
+            background: #f4f6fb;
+            margin: 0;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #111827;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-header {
+            background: #2563eb;
+            color: white;
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .section {
+            padding: 18px 22px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+            .section:last-child {
+                border-bottom: none;
+            }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .item label {
+            font-size: 12px;
+            color: #6b7280;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item div {
+            font-size: 14px;
+            font-weight: 500;
+            color: #111827;
+        }
+
+        /* CLOSE BUTTON */
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .close-btn:hover {
+                transform: scale(1.2);
+                color: #fee2e2;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <div class="card">
+            <span class="close-btn" onclick="closePage()">✕</span>
+
+            <div class="card-header">Risk Overview</div>
+
+            <!-- BASIC INFO -->
+            <div class="section">
+                <div class="section-title">Basic Information</div>
+
+                <div class="grid-2">
+                    <div class="item">
+                        <label>Company</label>
+                        <div>@Model.Company</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Department</label>
+                        <div>@Model.Department</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Category</label>
+                        <div>@Model.RiskCategory</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Sub Category</label>
+                        <div>@Model.RiskSubCategory</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISK DETAILS -->
+            <div class="section">
+                <div class="section-title">Risk Details</div>
+
+                <div class="item">
+                    <label>Risk Title</label>
+                    <div>@Model.RiskTitle</div>
+                </div>
+
+                <div class="item" style="margin-top:10px;">
+                    <label>Description</label>
+                    <div>@Model.RiskDescription</div>
+                </div>
+            </div>
+
+            <!-- ANALYSIS -->
+            <div class="section">
+                <div class="section-title">Risk Analysis</div>
+
+                <div class="grid-3">
+                    <div class="item">
+                        <label>Impact</label>
+                        <div>@Model.Impact</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Likelihood</label>
+                        <div>@Model.Likelihood</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Risk Rating</label>
+                        <div>@Model.RiskRating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MITIGATION -->
+            <div class="section">
+                <div class="section-title">Mitigation</div>
+
+                <div class="item">
+                    <label>Mitigation Plan</label>
+                    <div>@Model.MitigationPlan</div>
+                </div>
+            </div>
+
+            <!-- OWNERSHIP -->
+            <div class="section">
+                <div class="section-title">Ownership</div>
+
+                <div class="grid-2">
+                    <div class="item">
+                        <label>Risk Owner</label>
+                        <div>@Model.RiskOwner</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Risk Champion</label>
+                        <div>@Model.RiskChampion</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIMELINE -->
+            <div class="section">
+                <div class="section-title">Timeline & Status</div>
+
+                <div class="grid-2">
+                    <div class="item">
+                        <label>Target Date</label>
+                        <div>@(Model.TargetDate?.ToString("dd-MM-yyyy"))</div>
+                    </div>
+
+                    <div class="item">
+                        <label>Status</label>
+                        <div>@Model.Status</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function closePage() {
+            window.location.href = "/RiskEntry/Index";
+        }
+    </script>
+
+</body>
+</html>

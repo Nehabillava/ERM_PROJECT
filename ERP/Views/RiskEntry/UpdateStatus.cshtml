@@ -1,0 +1,179 @@
+﻿@model ERP.Models.RiskEntryModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Status</title>
+
+    <style>
+        body {
+            font-family: Inter, Segoe UI;
+            margin: 0;
+            background: #f4f6fb;
+        }
+
+        .overlay {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            width: 460px;
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .status-options {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            cursor: pointer;
+            text-align: center;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+            .status-btn:hover {
+                background: #eef2ff;
+                border-color: #2563eb;
+            }
+
+        .selected {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-update {
+            background: #16a34a;
+            color: white;
+        }
+
+            .btn-update:hover {
+                background: #15803d;
+            }
+
+        .btn-cancel {
+            background: #e5e7eb;
+        }
+
+            .btn-cancel:hover {
+                background: #d1d5db;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay">
+
+        <div class="card">
+
+            <div class="header">
+                <div class="title">Update Risk Status</div>
+            </div>
+
+            <form asp-action="UpdateStatus" method="post" onsubmit="return validateForm()">
+                <input type="hidden" asp-for="RiskId" />
+                <input type="hidden" name="status" id="statusInput" />
+
+                <div class="status-options">
+                    <div class="status-btn" onclick="setStatus(this,'Not Started')">Not Started</div>
+                    <div class="status-btn" onclick="setStatus(this,'In Progress')">In Progress</div>
+                    <div class="status-btn" onclick="setStatus(this,'Completed')">Completed</div>
+                </div>
+
+                <div id="errorMsg" class="error">⚠ Please select a status</div>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-cancel" onclick="closePage()">Cancel</button>
+                    <button type="submit" class="btn btn-update">Update</button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+        function setStatus(el, val) {
+            document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("selected"));
+            el.classList.add("selected");
+            document.getElementById("statusInput").value = val;
+
+            document.getElementById("errorMsg").style.display = "none";
+        }
+
+        function validateForm() {
+            let status = document.getElementById("statusInput").value;
+
+            if (!status) {
+                document.getElementById("errorMsg").style.display = "block";
+                return false;
+            }
+
+            return true;
+        }
+
+        function closePage() {
+            window.location.href = "/RiskEntry/Index";
+        }
+    </script>
+
+</body>
+</html>

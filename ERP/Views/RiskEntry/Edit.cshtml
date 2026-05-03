@@ -1,0 +1,310 @@
+﻿@model ERP.Models.RiskEntryModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Risk</title>
+
+    <style>
+        body {
+            font-family: Inter, Segoe UI;
+            background: #f4f6fb;
+            margin: 0;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .card-header {
+            background: #2563eb;
+            color: white;
+            padding: 14px 18px;
+            font-weight: 600;
+        }
+
+        .form {
+            padding: 22px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #6b7280;
+        }
+
+            label span {
+                color: red;
+            }
+
+        input, select, textarea {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: #fafafa;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                outline: none;
+                border-color: #2563eb;
+                background: white;
+            }
+
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            grid-column: span 2;
+        }
+
+        .btn-save {
+            background: #16a34a;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+        }
+
+            .close-btn:hover {
+                transform: scale(1.2);
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <div class="page-title">Edit Risk</div>
+
+        <div class="card">
+            <span class="close-btn" onclick="closePage()">✕</span>
+
+            <div class="card-header">Edit Risk</div>
+
+            <form asp-action="Edit" method="post" class="form">
+
+                <input type="hidden" asp-for="RiskId" />
+
+                <!-- Company -->
+                <div class="form-group">
+                    <label>Company <span>*</span></label>
+                    <select asp-for="Company">
+                        @foreach (var item in ViewBag.Companies)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Department -->
+                <div class="form-group">
+                    <label>Department <span>*</span></label>
+                    <select asp-for="Department">
+                        <option>IT</option>
+                        <option>Finance</option>
+                        <option>Operations</option>
+                        <option>Risk Management</option>
+                    </select>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label>Risk Category <span>*</span></label>
+                    <select asp-for="RiskCategory" id="category"></select>
+                </div>
+
+                <!-- SubCategory -->
+                <div class="form-group">
+                    <label>Sub Category <span>*</span></label>
+                    <select asp-for="RiskSubCategory" id="subcategory"></select>
+                </div>
+
+                <!-- Title -->
+                <div class="form-group full">
+                    <label>Risk Title <span>*</span></label>
+                    <input asp-for="RiskTitle" />
+                </div>
+
+                <!-- Description -->
+                <div class="form-group full">
+                    <label>Description <span>*</span></label>
+                    <textarea asp-for="RiskDescription"></textarea>
+                </div>
+
+                <!-- Impact -->
+                <div class="form-group">
+                    <label>Impact <span>*</span></label>
+                    <select asp-for="Impact">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+                </div>
+
+                <!-- Likelihood -->
+                <div class="form-group">
+                    <label>Likelihood <span>*</span></label>
+                    <select asp-for="Likelihood">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+                </div>
+
+                <!-- Rating -->
+                <div class="form-group">
+                    <label>Risk Rating</label>
+                    <select asp-for="RiskRating">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+                </div>
+
+                <!-- Mitigation -->
+                <div class="form-group full">
+                    <label>Mitigation Plan <span>*</span></label>
+                    <textarea asp-for="MitigationPlan"></textarea>
+                </div>
+
+                <!-- Owner -->
+                <div class="form-group">
+                    <label>Risk Owner <span>*</span></label>
+                    <select asp-for="RiskOwner">
+                        <option>Sandeep</option>
+                        <option>Rahul</option>
+                        <option>Raghavendra</option>
+                    </select>
+                </div>
+
+                <!-- Champion -->
+                <div class="form-group">
+                    <label>Risk Champion <span>*</span></label>
+                    <select asp-for="RiskChampion">
+                        <option>Manager</option>
+                        <option>CTO</option>
+                        <option>CIO</option>
+                    </select>
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label>Target Date <span>*</span></label>
+                    <input asp-for="TargetDate" type="date" />
+                </div>
+
+                <!-- Frequency -->
+                <div class="form-group">
+                    <label>Review Frequency</label>
+                    <select asp-for="ReviewFrequency">
+                        <option>Monthly</option>
+                        <option>Quarterly</option>
+                        <option>Yearly</option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="btn-group">
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+        const subcategories = {
+            "Operational": ["IT Infrastructure Failure","System Downtime"],
+            "Financial": ["Credit Risk","Fraud Risk"],
+            "Strategic": ["Market Risk","Expansion Risk"]
+        };
+
+        const categories = Object.keys(subcategories);
+
+        function loadCategories() {
+            let cat = document.getElementById("category");
+            cat.innerHTML = "";
+
+            categories.forEach(c => {
+                let opt = document.createElement("option");
+                opt.text = c;
+                opt.value = c;
+                if (c === "@Model.RiskCategory") opt.selected = true;
+                cat.add(opt);
+            });
+
+            loadSubcategories();
+        }
+
+        function loadSubcategories() {
+            let cat = document.getElementById("category").value;
+            let sub = document.getElementById("subcategory");
+            sub.innerHTML = "";
+
+            subcategories[cat].forEach(s => {
+                let opt = document.createElement("option");
+                opt.text = s;
+                opt.value = s;
+                if (s === "@Model.RiskSubCategory") opt.selected = true;
+                sub.add(opt);
+            });
+        }
+
+        document.getElementById("category").addEventListener("change", loadSubcategories);
+        loadCategories();
+
+        function closePage() {
+            window.location.href = "/RiskEntry/Index";
+        }
+    </script>
+
+</body>
+</html>

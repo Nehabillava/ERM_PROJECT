@@ -1,0 +1,257 @@
+﻿@model ERP.Models.RiskEntryModel
+
+@{
+    Layout = null;
+    var history = ViewBag.History as List<ERP.Models.RiskQuarterlyUpdateModel>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Risk Progress Update</title>
+
+    <style>
+        body {
+            font-family: Inter, Segoe UI;
+            background: #f4f6fb;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #111;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        textarea {
+            grid-column: span 3;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+            min-height: 90px;
+            line-height: 1.5;
+            vertical-align: top;
+            resize: none;
+        }
+
+            textarea:focus {
+                outline: none;
+                border-color: #2563eb;
+            }
+
+        .date-box {
+            padding: 10px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .btn-save {
+            margin-top: 15px;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+            .btn-save:hover {
+                background: #1d4ed8;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-size: 13px;
+            color: #6b7280;
+            border-bottom: 1px solid #eee;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            margin-top: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 5px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 15px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <div class="title">Risk Progress Update</div>
+                <div class="subtitle">Risk: @ViewBag.RiskTitle</div>
+            </div>
+            <a href="/RiskEntry/Index" class="btn-cancel">Cancel</a>
+        </div>
+
+        <!-- FORM -->
+        <div class="card">
+
+            <form method="post">
+                <input type="hidden" name="RiskId" value="@Model.RiskId" />
+
+                <div class="form-grid">
+
+                    <!-- Quarter -->
+                    <select name="Quarter" required>
+                        <option value="">Select Quarter</option>
+                        <option value="Q1">Q1 (Jan–Mar)</option>
+                        <option value="Q2">Q2 (Apr–Jun)</option>
+                        <option value="Q3">Q3 (Jul–Sep)</option>
+                        <option value="Q4">Q4 (Oct–Dec)</option>
+                    </select>
+
+                    <!-- Progress -->
+                    <input type="number" name="Progress"
+                           placeholder="Progress (%)"
+                           min="0" max="100" required />
+
+                    <!-- Date -->
+                    <div class="date-box">
+                        @DateTime.Now.ToString("dd-MM-yyyy")
+                    </div>
+
+                    <!-- Comments -->
+                    <textarea name="Comments" placeholder="Enter update comments (optional)"></textarea>
+
+                </div>
+
+                <button type="submit" class="btn-save">Save Update</button>
+
+            </form>
+
+        </div>
+
+        <!-- HISTORY -->
+        <div class="card">
+
+            <div style="font-weight:600; margin-bottom:10px;">Update History</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quarter</th>
+                        <th>Progress</th>
+                        <th>Comments</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (history != null && history.Count > 0)
+                    {
+                        foreach (var h in history)
+                        {
+                            <tr>
+                                <td>@h.Quarter</td>
+
+                                <td>
+                                    <div>@h.Progress %</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill"
+                                             style="width:@h.Progress%">
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@h.Comments</td>
+
+                                <td>@h.UpdatedDate?.ToString("dd-MM-yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="no-data">
+                                No updates recorded yet
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
