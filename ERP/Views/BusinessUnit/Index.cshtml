@@ -1,9 +1,5 @@
 ﻿@model List<ERP.Models.BusinessUnitModel>
 
-@{
-    Layout = null;
-}
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -342,23 +338,6 @@
 </head>
 
 <body>
-
-    <div class="topbar">
-        <div><strong>ERM System</strong></div>
-        <div>
-            👤 @Context.Session.GetString("Username")
-            &nbsp;&nbsp;
-            <a href="/Dashboard/Logout" class="logout-btn">Logout</a>
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
-        @if (ViewBag.Role == "Admin")
-        {
-            <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
-        }
-    </div>
 
     <div class="content">
         <div class="card">
