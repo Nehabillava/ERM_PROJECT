@@ -94,15 +94,21 @@
     </div>
 
     <div class="sidebar">
-        <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
+        <div class="sidebar">
 
-        @if (role == "Admin")
-        {
+            <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
+
             <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
-            <a href="/UserMaster/Index" class="menu-item">👥 User Master</a>
-        }
 
-        <a href="/RiskEntry/Index" class="menu-item">⚠️ Risk Entry</a>
+            <a href="/UserMaster/Index" class="menu-item">👥 User Master</a>
+
+            <a href="/RiskEntry/Index" class="menu-item">⚠️ Risk Entry</a>
+
+            <a href="/UserPermission/Index" class="menu-item">
+                🔐 User Permission
+            </a>
+
+        </div>
     </div>
 
     <div class="content">
