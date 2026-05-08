@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ERP.Models;
+using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
-using ERP.Models;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices.JavaScript;
+using System.Xml.Linq;
 
 namespace ERP.Controllers
 {
@@ -19,15 +22,15 @@ namespace ERP.Controllers
         public async Task<IActionResult> Index()
         {
             var role = HttpContext.Session.GetString("Role");
+            var username = HttpContext.Session.GetString("Username");
 
-            // 👉 ADD THIS CHECK
-            if (role != "Admin")
-            {
-                return RedirectToAction("Index", "Dashboard");
-            }
-            // Check if user logged in
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
+            ViewBag.Role = role;
+
+            if (string.IsNullOrEmpty(username))
                 return RedirectToAction("Index", "Login");
+
+            if (role != "Admin")
+                return RedirectToAction("Index", "Dashboard");
 
             var list = new List<BusinessUnitModel>();
 
@@ -65,7 +68,7 @@ namespace ERP.Controllers
 
             if (string.IsNullOrEmpty(model.BUId))
             {
-                // Generate next BUId (BU001, BU002, BU003...)
+                // Generate next BUId
                 var getIdCmd = new MySqlCommand(
                     "SELECT IFNULL(MAX(CAST(SUBSTRING(BUId,3) AS UNSIGNED)),0)+1 FROM BU_Master",
                     conn);
@@ -73,29 +76,30 @@ namespace ERP.Controllers
                 var nextId = Convert.ToInt32(await getIdCmd.ExecuteScalarAsync());
                 string newBUId = "BU" + nextId.ToString("D3");
 
-                // INSERT NEW BUSINESS UNIT
-                var cmd = new MySqlCommand(
-                    "INSERT INTO BU_Master (BUId, BUName, BUShortName, Status) VALUES (@id,@name,@short,@status)",
-                    conn);
+                var cmd = new MySqlCommand(@"
+    INSERT INTO BU_Master (BUId, BUName, BUShortName, Status)
+    VALUES (@id, @name, @short, @status)
+", conn);
 
                 cmd.Parameters.AddWithValue("@id", newBUId);
                 cmd.Parameters.AddWithValue("@name", model.BUName);
                 cmd.Parameters.AddWithValue("@short", model.BUShortName);
-                cmd.Parameters.AddWithValue("@status", model.Status);
+                cmd.Parameters.AddWithValue("@status", model.Status ?? "Active");
 
                 await cmd.ExecuteNonQueryAsync();
             }
             else
             {
-                // UPDATE EXISTING BUSINESS UNIT
-                var cmd = new MySqlCommand(
-                    "UPDATE BU_Master SET BUName=@name, BUShortName=@short, Status=@status WHERE BUId=@id",
-                    conn);
+                var cmd = new MySqlCommand(@"
+    UPDATE BU_Master 
+    SET BUName=@name, BUShortName=@short, Status=@status 
+    WHERE BUId=@id
+", conn);
 
                 cmd.Parameters.AddWithValue("@id", model.BUId);
                 cmd.Parameters.AddWithValue("@name", model.BUName);
                 cmd.Parameters.AddWithValue("@short", model.BUShortName);
-                cmd.Parameters.AddWithValue("@status", model.Status);
+                cmd.Parameters.AddWithValue("@status", model.Status ?? "Active");
 
                 await cmd.ExecuteNonQueryAsync();
             }
@@ -103,12 +107,41 @@ namespace ERP.Controllers
             return RedirectToAction("Index");
         }
 
+        // =============================
+        // UPDATE STATUS (TOGGLE SWITCH)
+        // =============================
+        
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateStatus([FromBody] BusinessUnitModel model)
+        {
+            using var conn = new MySqlConnection(_connString);
+            await conn.OpenAsync();
+
+            var cmd = new MySqlCommand(
+                "UPDATE BU_Master SET Status = @status WHERE BUId = @id",
+                conn);
+
+            cmd.Parameters.AddWithValue("@id", model.BUId);
+            cmd.Parameters.AddWithValue("@status", model.Status);
+
+            await cmd.ExecuteNonQueryAsync();
+
+            return Ok();
+        }
+
+        // =============================
+        // DELETE
+        // =============================
         public async Task<IActionResult> Delete(string id)
         {
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
-            var cmd = new MySqlCommand("DELETE FROM BU_Master WHERE BUId = @id", conn);
+            var cmd = new MySqlCommand(
+                "DELETE FROM BU_Master WHERE BUId = @id",
+                conn);
+
             cmd.Parameters.AddWithValue("@id", id);
 
             await cmd.ExecuteNonQueryAsync();

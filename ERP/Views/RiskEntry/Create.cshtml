@@ -8,122 +8,346 @@
 <html>
 <head>
     <title>Risk Entry</title>
+
     <style>
-        body { font-family: Segoe UI; background: #eef1f6; margin:0; }
-        .container { padding: 30px; }
-        .card { background: white; padding: 25px; border-radius: 10px; }
+        body {
+            font-family: Inter, Segoe UI;
+            background: #f4f6fb;
+            margin: 0;
+        }
 
         .page {
-            padding: 20px 30px;
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
         }
 
+        /* MAIN TITLE (lighter bold) */
         .page-title {
             font-size: 26px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #1a1a1a;
+            font-weight: 600; /* lighter than before */
+            margin-bottom: 15px;
+            color: #111827;
         }
 
-        input, select, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            overflow: hidden;
         }
 
-        button {
-            background: #1a73e8;
+        .card-header {
+            background: #2563eb;
             color: white;
-            padding: 10px 18px;
-            border: none;
-            border-radius: 6px;
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 15px;
         }
+
+        .form {
+            padding: 22px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+            .form-group.full {
+                grid-column: span 2;
+            }
+
+        /* LABELS (slightly stronger than title) */
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+            label span {
+                color: red;
+            }
+
+        /* INPUT STYLE */
+        input, select, textarea {
+            padding: 12px 42px 12px 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            font-size: 15px;
+            font-weight: 500;
+            background: #fafafa;
+            transition: all 0.2s ease;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: none;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                outline: none;
+                border-color: #2563eb;
+                background: white;
+            }
+
+        /* 🔥 MODERN DROPDOWN ICON FIX */
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%236b7280' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center; /* NOT at edge */
+            background-size: 18px;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            grid-column: span 2;
+            margin-top: 10px;
+        }
+
+        .btn-save {
+            background: #16a34a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-clear {
+            background: #6b7280;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* CLOSE BUTTON */
+        .card {
+            position: relative; /* required */
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fee2e2;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .close-btn:hover {
+                color: #fee2e2;
+                transform: scale(1.1);
+            }
     </style>
 </head>
 
 <body>
+
     <div class="page">
-        <h1 class="page-title">⚠️ Risk Entry</h1>
-        <div class="container">
-            <a href="/RiskEntry/Create"
-               style="background:#1a73e8; color:white; padding:8px 14px; text-decoration:none; border-radius:6px; display:inline-block; margin-bottom:15px;">
-                + Add Risk
-            </a>
-            <div class="card">
 
-                <h2>Risk Entry</h2>
+        <div class="card">
+            <span class="close-btn" onclick="closePage()">✕</span>
+            <div class="card-header">Risk Entry</div>
 
-                <form method="post" action="/RiskEntry/Save">
+            <form method="post" action="/RiskEntry/Save" class="form">
 
-                    <label>Company</label>
+                <!-- Company -->
+                <div class="form-group">
+                    <label>Company <span>*</span></label>
                     <select name="Company" required>
-                        <option value="">-- Select Company --</option>
-
+                        <option value="">Select Company</option>
                         @foreach (var item in ViewBag.Companies)
                         {
                             <option value="@item">@item</option>
                         }
-                    </select>                    <input type="text" name="Department" placeholder="Department" required />
+                    </select>
+                </div>
 
-                    <label>Risk Category</label>
-                    <select name="RiskCategory">
-                        <option value="">-- Select Category --</option>
+                <!-- Department -->
+                <div class="form-group">
+                    <label>Department <span>*</span></label>
+                    <select name="Department">
+                        <option>IT</option>
+                        <option>Operations</option>
+                        <option>Finance</option>
+                        <option>HR</option>
+                        <option>Compliance</option>
+                        <option>Risk Management</option>
+                        <option>Marketing</option>
+                        <option>Digital Solutions</option>
+                    </select>
+                </div>
 
-                        @foreach (var item in ViewBag.Categories)
-                        {
-                            <option value="@item">@item</option>
-                        }
-                    </select>                    <input type="text" name="RiskSubCategory" placeholder="Risk Sub Category" />
+                <!-- Category -->
+                <div class="form-group">
+                    <label>Risk Category <span>*</span></label>
+                    <select name="RiskCategory" id="category">
+                        <option>Operational</option>
+                        <option>Financial</option>
+                        <option>Strategic</option>
+                    </select>
+                </div>
 
-                    <input type="text" name="RiskTitle" placeholder="Risk Title" />
-                    <textarea name="RiskDescription" placeholder="Description"></textarea>
+                <!-- SubCategory -->
+                <div class="form-group">
+                    <label>Risk Sub Category <span>*</span></label>
+                    <select name="RiskSubCategory" id="subcategory"></select>
+                </div>
 
-                    <label>Impact</label>
+                <!-- Title -->
+                <div class="form-group full">
+                    <label>Risk Title <span>*</span></label>
+                    <input type="text" name="RiskTitle" placeholder="Short descriptive title">
+                </div>
+
+                <!-- Description -->
+                <div class="form-group full">
+                    <label>Risk Description <span>*</span></label>
+                    <textarea name="RiskDescription"></textarea>
+                </div>
+
+                <!-- Impact -->
+                <div class="form-group">
+                    <label>Impact <span>*</span></label>
                     <select name="Impact">
                         <option>Low</option>
                         <option>Medium</option>
                         <option>High</option>
                     </select>
+                </div>
 
+                <!-- Likelihood -->
+                <div class="form-group">
                     <label>Likelihood</label>
                     <select name="Likelihood">
                         <option>Low</option>
                         <option>Medium</option>
                         <option>High</option>
                     </select>
+                </div>
 
-                    <label>Risk-Rating</label>
+                <!-- Risk Rating -->
+                <div class="form-group">
+                    <label>Risk Rating</label>
                     <select name="RiskRating">
                         <option>Low</option>
                         <option>Medium</option>
                         <option>High</option>
                     </select>
+                </div>
 
-                    <textarea name="MitigationPlan" placeholder="Mitigation Plan"></textarea>
+                <!-- Mitigation -->
+                <div class="form-group full">
+                    <label>Mitigation / Action Plan <span>*</span></label>
+                    <textarea name="MitigationPlan"></textarea>
+                </div>
 
-                    <input type="text" name="RiskOwner" placeholder="Risk Owner" />
-                    <input type="text" name="RiskChampion" placeholder="Risk Champion" />
+                <!-- Owner -->
+                <div class="form-group">
+                    <label>Risk Owner <span>*</span></label>
+                    <select name="RiskOwner">
+                        <option>Raghavendra</option>
+                        <option>Sandeep</option>
+                        <option>Rahul</option>
+                    </select>
+                </div>
 
-                    <input type="date" name="TargetDate" />
+                <!-- Champion -->
+                <div class="form-group">
+                    <label>Risk Champion <span>*</span></label>
+                    <select name="RiskChampion">
+                        <option>CIO</option>
+                        <option>CTO</option>
+                        <option>Manager</option>
+                    </select>
+                </div>
 
+                <!-- Date -->
+                <div class="form-group">
+                    <label>Target Closure Date <span>*</span></label>
+                    <input type="date" name="TargetDate">
+                </div>
+
+                <!-- Frequency -->
+                <div class="form-group">
+                    <label>Review Frequency</label>
                     <select name="ReviewFrequency">
                         <option>Monthly</option>
                         <option>Quarterly</option>
+                        <option>Yearly</option>
                     </select>
+                </div>
 
+                <!-- Status -->
+                <div class="form-group full">
+                    <label>Status</label>
                     <select name="Status">
                         <option>Not Started</option>
                         <option>In Progress</option>
-                        <option>Closed</option>
+                        <option>Completed</option>
                     </select>
+                </div>
 
-                    <button type="submit">Save Risk</button>
+                <!-- Buttons -->
+                <div class="btn-group">
+                    <button type="submit" class="btn-save">Save Risk</button>
+                    <button type="reset" class="btn-clear" onclick="resetForm()">Clear</button>
+                </div>
 
-                </form>
+            </form>
 
-            </div>
         </div>
     </div>
+
+    <script>
+        const subcategories = {
+            "Operational": ["IT Infrastructure Failure","System Downtime","Cybersecurity Threat","Data Loss","Process Failure","Vendor Failure"],
+            "Financial": ["Revenue Loss","Fraud Risk","Credit Risk","Liquidity Risk","Cost Overrun"],
+            "Strategic": ["Market Competition","Technology Obsolescence","Regulatory Change","Reputation Risk","Business Expansion Risk"]
+        };
+
+        function closePage() {
+            window.location.href = "/RiskEntry/Index";
+        }
+
+        function loadSubcategories() {
+            let category = document.getElementById("category").value;
+            let sub = document.getElementById("subcategory");
+            sub.innerHTML = "";
+
+            subcategories[category].forEach(s => {
+                let opt = document.createElement("option");
+                opt.text = s;
+                sub.add(opt);
+            });
+        }
+
+        function resetForm() {
+            setTimeout(() => {
+                loadSubcategories(); // reload default subcategory
+            }, 0);
+        }
+
+        document.getElementById("category").addEventListener("change", loadSubcategories);
+        loadSubcategories();
+    </script>
+
 </body>
 </html>
