@@ -2,225 +2,706 @@
 
 @{
     Layout = null;
+
+    var quarterlyUpdates =
+        ViewBag.QuarterlyUpdates as List<ERP.Models.RiskQuarterlyUpdateModel>;
+
+    var statusHistory =
+        ViewBag.StatusHistory as List<ERP.Models.RiskStatusHistoryModel>;
 }
 
 <!DOCTYPE html>
 <html>
 <head>
+
     <title>Risk Details</title>
 
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Inter, Segoe UI;
-            background: #f4f6fb;
             margin: 0;
+            background: #f4f7fb;
+            font-family: Inter,Segoe UI,sans-serif;
+            color: #111827;
         }
 
         .page {
-            max-width: 1100px;
+            max-width: 1400px;
             margin: auto;
-            padding: 25px;
+            padding: 28px;
         }
 
-        .page-title {
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 18px;
-            color: #111827;
+        /* HEADER */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
         }
 
-        .card {
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-            overflow: hidden;
-            position: relative;
+        .title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0f172a;
         }
 
-        .card-header {
-            background: #2563eb;
-            color: white;
-            padding: 14px 18px;
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .section {
-            padding: 18px 22px;
-            border-bottom: 1px solid #f1f1f1;
-        }
-
-            .section:last-child {
-                border-bottom: none;
-            }
-
-        .section-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: #6b7280;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        .item label {
-            font-size: 12px;
-            color: #6b7280;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .item div {
-            font-size: 14px;
-            font-weight: 500;
-            color: #111827;
-        }
-
-        /* CLOSE BUTTON */
         .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            font-size: 18px;
-            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            background: white;
             cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
             transition: 0.2s;
         }
 
             .close-btn:hover {
-                transform: scale(1.2);
-                color: #fee2e2;
+                background: #eef2ff;
+                transform: scale(1.05);
             }
+
+        /* CARD */
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 26px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #0f172a;
+        }
+
+        /* GRID */
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 22px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 22px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .info-item div {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #111827;
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .medium {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow: auto;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 16px;
+            font-size: 13px;
+            text-align: left;
+            color: #475569;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* TIMELINE */
+
+        .timeline {
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 30px;
+        }
+
+            .timeline-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4f46e5;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 6px;
+            top: 22px;
+            width: 2px;
+            height: 100%;
+            background: #dbe4ff;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .timeline-text {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .timeline-date {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .timeline-date {
+            margin-top: 10px;
+            line-height: 1.6;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .timeline-time {
+            display: inline-block;
+            margin-top: 2px;
+            font-size: 12px;
+            color: #b0b9c8;
+        }
+
+        .timeline-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        .timeline-right {
+            text-align: right;
+            min-width: 160px;
+        }
+
+        .badge-approved {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .approval-box {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .approved-by {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE */
+
+        @@media(max-width:1000px) {
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
     </style>
+
 </head>
 
 <body>
 
     <div class="page">
 
-        <div class="card">
-            <span class="close-btn" onclick="closePage()">✕</span>
+        <!-- HEADER -->
 
-            <div class="card-header">Risk Overview</div>
+        <div class="topbar">
 
-            <!-- BASIC INFO -->
-            <div class="section">
-                <div class="section-title">Basic Information</div>
-
-                <div class="grid-2">
-                    <div class="item">
-                        <label>Company</label>
-                        <div>@Model.Company</div>
-                    </div>
-
-                    <div class="item">
-                        <label>Department</label>
-                        <div>@Model.Department</div>
-                    </div>
-
-                    <div class="item">
-                        <label>Category</label>
-                        <div>@Model.RiskCategory</div>
-                    </div>
-
-                    <div class="item">
-                        <label>Sub Category</label>
-                        <div>@Model.RiskSubCategory</div>
-                    </div>
-                </div>
+            <div class="title">
+                Risk Details
             </div>
 
-            <!-- RISK DETAILS -->
-            <div class="section">
-                <div class="section-title">Risk Details</div>
+            <button class="close-btn"
+                    onclick="goBack()">
+                ✕
+            </button>
 
-                <div class="item">
+        </div>
+
+        <!-- RISK SUMMARY -->
+
+        <div class="card">
+
+            <div class="section-title">
+                Risk Summary
+            </div>
+
+            <div class="grid-3">
+
+                <div class="info-item">
+                    <label>Financial Year</label>
+                    <div>@Model.FinancialYear</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Business Unit</label>
+                    <div>@Model.Company</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Function</label>
+                    <div>@Model.FunctionName</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Risk Owner</label>
+                    <div>@Model.RiskOwner</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Risk Champion</label>
+                    <div>@Model.RiskChampion</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Current Status</label>
+                    <div>
+
+                        @if (Model.Status == "Completed")
+                        {
+                            <span class="badge completed">
+                                @Model.Status
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge progress">
+                                @Model.Status
+                            </span>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RISK DETAILS -->
+
+        <div class="card">
+
+            <div class="section-title">
+                Risk Information
+            </div>
+
+            <div class="grid-2">
+
+                <div class="info-item">
                     <label>Risk Title</label>
                     <div>@Model.RiskTitle</div>
                 </div>
 
-                <div class="item" style="margin-top:10px;">
-                    <label>Description</label>
-                    <div>@Model.RiskDescription</div>
+                <div class="info-item">
+                    <label>Risk Category</label>
+                    <div>@Model.RiskCategory</div>
                 </div>
+
+                <div class="info-item">
+                    <label>Risk Sub Category</label>
+                    <div>@Model.RiskSubCategory</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Target Date</label>
+                    <div>@Model.TargetDate?.ToString("dd MMM yyyy")</div>
+                </div>
+
             </div>
 
-            <!-- ANALYSIS -->
-            <div class="section">
-                <div class="section-title">Risk Analysis</div>
+            <div style="margin-top:25px;" class="info-item">
 
-                <div class="grid-3">
-                    <div class="item">
-                        <label>Impact</label>
-                        <div>@Model.Impact</div>
-                    </div>
+                <label>Risk Description</label>
 
-                    <div class="item">
-                        <label>Likelihood</label>
-                        <div>@Model.Likelihood</div>
-                    </div>
-
-                    <div class="item">
-                        <label>Risk Rating</label>
-                        <div>@Model.RiskRating</div>
-                    </div>
+                <div>
+                    @Model.RiskDescription
                 </div>
+
             </div>
 
-            <!-- MITIGATION -->
-            <div class="section">
-                <div class="section-title">Mitigation</div>
+            <div style="margin-top:25px;" class="info-item">
 
-                <div class="item">
-                    <label>Mitigation Plan</label>
-                    <div>@Model.MitigationPlan</div>
+                <label>Line Of Action</label>
+
+                <div>
+                    @Model.LineOfAction
                 </div>
+
             </div>
 
-            <!-- OWNERSHIP -->
-            <div class="section">
-                <div class="section-title">Ownership</div>
+            <div style="margin-top:25px;" class="info-item">
 
-                <div class="grid-2">
-                    <div class="item">
-                        <label>Risk Owner</label>
-                        <div>@Model.RiskOwner</div>
-                    </div>
+                <label>Mitigation Plan</label>
 
-                    <div class="item">
-                        <label>Risk Champion</label>
-                        <div>@Model.RiskChampion</div>
-                    </div>
+                <div>
+                    @Model.MitigationPlan
                 </div>
+
             </div>
 
-            <!-- TIMELINE -->
-            <div class="section">
-                <div class="section-title">Timeline & Status</div>
+        </div>
 
-                <div class="grid-2">
-                    <div class="item">
-                        <label>Target Date</label>
-                        <div>@(Model.TargetDate?.ToString("dd-MM-yyyy"))</div>
-                    </div>
+        <!-- RISK ANALYSIS -->
 
-                    <div class="item">
-                        <label>Status</label>
-                        <div>@Model.Status</div>
-                    </div>
+        <div class="card">
+
+            <div class="section-title">
+                Risk Analysis
+            </div>
+
+            <div class="grid-3">
+
+                <div class="info-item">
+                    <label>Impact</label>
+                    <div>@Model.Impact?.Split('(')[0]</div>
                 </div>
+
+                <div class="info-item">
+                    <label>Likelihood</label>
+                    <div>@Model.Likelihood?.Split('(')[0]</div>
+                </div>
+
+                <div class="info-item">
+
+                    <label>Risk Rating</label>
+
+                    <div>
+
+                        @{
+                            var rating = Model.RiskRating ?? "";
+                        }
+
+                        @if (rating.Contains("High"))
+                        {
+                            <span class="badge high">
+                                @rating
+                            </span>
+                        }
+                        else if (rating.Contains("Medium"))
+                        {
+                            <span class="badge medium">
+                                @rating
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge low">
+                                @rating
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- QUARTER HISTORY -->
+
+        <div class="card">
+
+            <div class="section-title">
+                Quarterly Updates
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>FY</th>
+                            <th>Quarter</th>
+                            <th>Gross Impact</th>
+                            <th>Gross Likelihood</th>
+                            <th>Gross Score</th>
+                            <th>Gross Rating</th>
+                            <th>Residual Score</th>
+                            <th>Residual Rating</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (quarterlyUpdates != null &&
+                                                quarterlyUpdates.Count > 0)
+                        {
+                            @foreach (var q in quarterlyUpdates)
+                            {
+                                <tr>
+
+                                    <td>@q.FinancialYear</td>
+
+                                    <td>@q.Quarter</td>
+
+                                    <td>@q.GrossImpact</td>
+
+                                    <td>@q.GrossLikelihood</td>
+
+                                    <td>@q.GrossScore</td>
+
+                                    <td>@q.GrossRating</td>
+
+                                    <td>@q.ResidualScore</td>
+
+                                    <td>@q.ResidualRating</td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="8"
+                                    style="text-align:center;
+                                           color:#9ca3af;">
+
+                                    No quarterly updates available
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- STATUS TIMELINE -->
+
+        <div class="card">
+
+            <div class="section-title">
+                Status Timeline
+            </div>
+
+            <div class="timeline">
+
+                @if (statusHistory != null &&
+                                statusHistory.Count > 0)
+                {
+                    @foreach (var item in statusHistory)
+                    {
+                        string badgeClass = "badge-pending";
+                        string badgeText = "Pending Approval";
+
+                        if (item.ApprovalStatus == "Approved")
+                        {
+                            badgeClass = "badge-approved";
+                            badgeText = "Approved";
+                        }
+                        else if (item.ApprovalStatus == "Rejected")
+                        {
+                            badgeClass = "badge-rejected";
+                            badgeText = "Rejected";
+                        }
+
+                        <div class="timeline-item">
+
+                            <div class="timeline-dot"></div>
+
+                            <div class="timeline-line"></div>
+
+                            <div class="timeline-top">
+
+                                <div>
+
+                                    <div class="timeline-title">
+                                        @item.Status
+                                    </div>
+
+                                    <div class="timeline-text">
+                                        <strong>@item.UpdatedBy</strong> :
+                                        @item.Remarks
+                                    </div>
+
+                                </div>
+
+                                <div class="timeline-right">
+
+                                    <div class="@badgeClass">
+                                        @badgeText
+                                    </div>
+
+                                    <div class="timeline-date">
+                                        @(item.UpdatedDate?.ToString("dd MMM yyyy"))
+                                        <br />
+                                        <span class="timeline-time">
+                                            @(item.UpdatedDate?.ToString("hh:mm tt"))
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(item.ApprovalRemarks))
+                            {
+                                <div class="approval-box">
+                                    <strong>Approval Remarks:</strong>
+                                    @item.ApprovalRemarks
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(item.ApprovedBy))
+                            {
+                                <div class="approved-by">
+
+                                    Approved By :
+                                    @item.ApprovedBy
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+                }
+
+                else
+                {
+                    <div style="color:#9ca3af;">
+                        No status timeline available
+                    </div>
+                }
+
             </div>
 
         </div>
@@ -228,9 +709,13 @@
     </div>
 
     <script>
-        function closePage() {
-            window.location.href = "/RiskEntry/Index";
+
+        function goBack(){
+
+            window.location.href =
+                "/RiskEntry/Index";
         }
+
     </script>
 
 </body>

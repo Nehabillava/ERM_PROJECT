@@ -2,178 +2,738 @@
 
 @{
     Layout = null;
+
+    var history =
+        ViewBag.History as List<ERP.Models.RiskStatusHistoryModel>;
 }
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Update Status</title>
+
+    <title>Owner Status Update</title>
 
     <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Inter, Segoe UI;
             margin: 0;
             background: #f4f6fb;
+            font-family: Inter,Segoe UI,sans-serif;
+            color: #111827;
         }
 
-        .overlay {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+        .page {
+            max-width: 1400px;
+            margin: auto;
+            padding: 28px;
         }
+
+        /* =========================================
+                   HEADER
+                ========================================= */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .view-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid #6366f1;
+            background: white;
+            color: #4f46e5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .view-btn:hover {
+                background: #eef2ff;
+            }
+
+        .back-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* =========================================
+                   CARDS
+                ========================================= */
 
         .card {
-            width: 460px;
             background: white;
-            border-radius: 12px;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(15,23,42,.04);
+            border: 1px solid #eef2f7;
+        }
+
+        /* =========================================
+                   SUMMARY CARD
+                ========================================= */
+
+        .summary-card {
             padding: 28px;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.08);
+            margin-bottom: 22px;
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
+        .summary-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #111827;
         }
 
-        .title {
-            font-size: 20px;
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 24px;
+        }
+
+        .summary-item {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #374151;
+        }
+
+            .summary-item strong {
+                color: #111827;
+                font-weight: 700;
+            }
+
+        /* =========================================
+                   CONTENT GRID
+                ========================================= */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        /* =========================================
+                   FORM CARD
+                ========================================= */
+
+        .form-card {
+            padding: 26px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #111827;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        select,
+        textarea,
+        input[type=file] {
+            width: 100%;
+            border: 1px solid #dbe2ea;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 14px;
+            background: #fafbfc;
+            transition: .2s;
+        }
+
+        /* MODERN DROPDOWN */
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+            padding-right: 46px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+
+            select:focus,
+            textarea:focus {
+                outline: none;
+                border-color: #6366f1;
+                background: white;
+                box-shadow: 0 0 0 4px rgba(99,102,241,.08);
+            }
+
+        textarea {
+            resize: none;
+            min-height: 160px;
+            line-height: 1.6;
+        }
+
+        .file-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .button-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .submit-btn {
+            background: linear-gradient( 135deg, #4f46e5, #4338ca );
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+            .submit-btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 10px 24px rgba(79,70,229,.18);
+            }
+
+        .cancel-btn {
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 14px;
             font-weight: 600;
         }
 
-        .subtitle {
-            font-size: 13px;
-            color: #6b7280;
-            margin-top: 4px;
+        /* =========================================
+                   TIMELINE
+                ========================================= */
+
+        .timeline-card {
+            padding: 26px;
         }
 
-        .status-options {
-            display: flex;
-            gap: 12px;
-            margin-top: 15px;
+        .timeline {
+            position: relative;
+            margin-top: 10px;
         }
 
-        .status-btn {
-            flex: 1;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #e5e7eb;
-            background: #f9fafb;
-            cursor: pointer;
-            text-align: center;
-            font-size: 13px;
-            transition: 0.2s;
+        .timeline-item {
+            position: relative;
+            padding-left: 34px;
+            margin-bottom: 30px;
         }
 
-            .status-btn:hover {
-                background: #eef2ff;
-                border-color: #2563eb;
+            .timeline-item:last-child {
+                margin-bottom: 0;
             }
 
-        .selected {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
+            .timeline-item::before {
+                content: "";
+                position: absolute;
+                left: 6px;
+                top: 8px;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #3b82f6;
+            }
+
+            .timeline-item::after {
+                content: "";
+                position: absolute;
+                left: 11px;
+                top: 24px;
+                width: 2px;
+                height: calc(100% + 12px);
+                background: #dbeafe;
+            }
+
+            .timeline-item:last-child::after {
+                display: none;
+            }
+
+        .timeline-status {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #111827;
         }
 
-        .error {
-            color: red;
-            font-size: 12px;
+        .timeline-text {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .timeline-date {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .timeline-date {
             margin-top: 10px;
-            display: none;
+            line-height: 1.6;
+            color: #94a3b8;
+            font-size: 13px;
         }
 
-        .actions {
-            margin-top: 25px;
+        .timeline-time {
+            display: inline-block;
+            margin-top: 2px;
+            font-size: 12px;
+            color: #b0b9c8;
+        }
+
+        .timeline-top {
             display: flex;
             justify-content: space-between;
-            gap: 10px;
+            align-items: flex-start;
+            gap: 18px;
         }
 
-        .btn {
-            flex: 1;
-            padding: 11px;
-            border-radius: 8px;
-            border: none;
+        .timeline-right {
+            text-align: right;
+            min-width: 160px;
+        }
+
+        .badge-approved {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .approval-box {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .approved-by {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .empty {
+            color: #9ca3af;
             font-size: 14px;
-            cursor: pointer;
+            padding-top: 10px;
         }
 
-        .btn-update {
-            background: #16a34a;
-            color: white;
-        }
+        /* =========================================
+                   RESPONSIVE
+                ========================================= */
 
-            .btn-update:hover {
-                background: #15803d;
+        @@media(max-width:1100px) {
+
+            .summary-grid {
+                grid-template-columns: 1fr;
             }
 
-        .btn-cancel {
-            background: #e5e7eb;
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-            .btn-cancel:hover {
-                background: #d1d5db;
-            }
     </style>
+
 </head>
 
 <body>
 
-    <div class="overlay">
+    <div class="page">
 
-        <div class="card">
+        <!-- =====================================
+             HEADER
+        ====================================== -->
 
-            <div class="header">
-                <div class="title">Update Risk Status</div>
+        <div class="topbar">
+
+            <div class="page-title">
+                Status Update
             </div>
 
-            <form asp-action="UpdateStatus" method="post" onsubmit="return validateForm()">
-                <input type="hidden" asp-for="RiskId" />
-                <input type="hidden" name="status" id="statusInput" />
+            <a href="/RiskEntry/View/@Model.RiskId"
+               class="view-btn">
+                View Risk
+            </a>
 
-                <div class="status-options">
-                    <div class="status-btn" onclick="setStatus(this,'Not Started')">Not Started</div>
-                    <div class="status-btn" onclick="setStatus(this,'In Progress')">In Progress</div>
-                    <div class="status-btn" onclick="setStatus(this,'Completed')">Completed</div>
+            <a href="/RiskEntry/Index"
+               class="back-link">
+                Back
+            </a>
+
+        </div>
+
+        <!-- =====================================
+             RISK SUMMARY
+        ====================================== -->
+
+        <div class="card summary-card">
+
+            <div class="summary-title">
+                Risk Summary
+            </div>
+
+            <div class="summary-grid">
+
+                <div class="summary-item">
+
+                    <div>
+                        <strong>FY :</strong>
+                        @Model.FinancialYear
+                    </div>
+
+                    <div>
+                        <strong>Risk Champion:</strong>
+                        @Model.RiskChampion
+                    </div>
+
+                    <div>
+                        <strong>Risk Description:</strong>
+                        @Model.RiskDescription
+                    </div>
+
                 </div>
 
-                <div id="errorMsg" class="error">⚠ Please select a status</div>
+                <div class="summary-item">
 
-                <div class="actions">
-                    <button type="button" class="btn btn-cancel" onclick="closePage()">Cancel</button>
-                    <button type="submit" class="btn btn-update">Update</button>
+                    <div>
+                        <strong>Business Unit:</strong>
+                        @Model.Company
+                    </div>
+
+                    <div>
+                        <strong>Risk Owner:</strong>
+                        @Model.RiskOwner
+                    </div>
+
                 </div>
-            </form>
+
+                <div class="summary-item">
+
+                    <div>
+                        <strong>Function:</strong>
+                        @Model.FunctionName
+                    </div>
+
+                    <div>
+                        <strong>Current Completion Status:</strong>
+                        @Model.Status
+                    </div>
+
+                    <div>
+                        <strong>Line Of Action:</strong>
+                        @Model.LineOfAction
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
+
+        <div class="content-grid">
+
+            <!-- =================================
+                 UPDATE FORM
+            ================================== -->
+
+            <div class="card form-card">
+
+                <div class="section-title">
+                    Update Status
+                </div>
+
+                <form method="post"
+                      enctype="multipart/form-data">
+
+                    <input type="hidden"
+                           name="RiskId"
+                           value="@Model.RiskId" />
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Completion Status
+                        </label>
+
+                        <select name="status" required>
+
+                            <option value="">
+                                Select
+                            </option>
+
+                            <option value="Not Started">
+                                Not Started
+                            </option>
+
+                            <option value="In Progress">
+                                In Progress
+                            </option>
+
+                            <option value="Completed">
+                                Completed
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- REMARKS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Remarks
+                        </label>
+
+                        <textarea name="remarks"
+                                  placeholder="Enter detailed progress update, blockers, actions completed, approvals or comments..."></textarea>
+
+                    </div>
+
+                    <!-- FILE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Attachments
+                        </label>
+
+                        <input type="file"
+                               name="attachment"
+                               accept="
+                               .pdf,
+                               .doc,
+                               .docx,
+                               .xls,
+                               .xlsx,
+                               .ppt,
+                               .pptx,
+                               .png,
+                               .jpg,
+                               .jpeg" />
+
+                        <div class="file-note">
+
+                            Allowed:
+                            PDF,
+                            DOC,
+                            DOCX,
+                            XLS,
+                            XLSX,
+                            PPT,
+                            PPTX,
+                            PNG,
+                            JPG,
+                            JPEG
+
+                            <br />
+
+                            Maximum file size:
+                            10 MB
+
+                        </div>
+
+                    </div>
+
+                    <!-- BUTTONS -->
+
+                    <div class="button-row">
+
+                        <button type="submit"
+                                class="submit-btn">
+
+                            Submit for Approval
+
+                        </button>
+
+                        <a href="/RiskEntry/Index"
+                           class="cancel-btn">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- =================================
+                 TIMELINE
+            ================================== -->
+
+            <div class="card timeline-card">
+
+                <div class="section-title">
+                    Status Timeline
+                </div>
+
+                <div class="timeline">
+
+                    @if (history != null && history.Count > 0)
+                    {
+                        foreach (var h in history)
+                        {
+                            string badgeClass = "badge-pending";
+                            string badgeText = "Pending Approval";
+
+                            if (h.ApprovalStatus == "Approved")
+                            {
+                                badgeClass = "badge-approved";
+                                badgeText = "Approved";
+                            }
+                            else if (h.ApprovalStatus == "Rejected")
+                            {
+                                badgeClass = "badge-rejected";
+                                badgeText = "Rejected";
+                            }
+
+                            <div class="timeline-item">
+
+                                <div class="timeline-top">
+
+                                    <div>
+
+                                        <div class="timeline-status">
+                                            @h.Status
+                                        </div>
+
+                                        <div class="timeline-text">
+
+                                            <strong>
+                                                @h.UpdatedBy :
+                                            </strong>
+
+                                            @h.Remarks
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="timeline-right">
+
+                                        <div class="@badgeClass">
+                                            @badgeText
+                                        </div>
+
+                                        <div class="timeline-date">
+                                            @(h.UpdatedDate?.ToString("dd MMM yyyy"))
+                                            <br />
+                                            <span class="timeline-time">
+                                                @(h.UpdatedDate?.ToString("hh:mm tt"))
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(h.ApprovalRemarks))
+                                {
+                                    <div class="approval-box">
+
+                                        <strong>Approval Remarks:</strong>
+
+                                        @h.ApprovalRemarks
+
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(h.ApprovedBy))
+                                {
+                                    <div class="approved-by">
+
+                                        Approved By :
+                                        @h.ApprovedBy
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+                    }
+
+                    else
+                    {
+                        <div class="empty">
+
+                            No status updates available
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
 
         </div>
 
     </div>
-
-    <script>
-        function setStatus(el, val) {
-            document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("selected"));
-            el.classList.add("selected");
-            document.getElementById("statusInput").value = val;
-
-            document.getElementById("errorMsg").style.display = "none";
-        }
-
-        function validateForm() {
-            let status = document.getElementById("statusInput").value;
-
-            if (!status) {
-                document.getElementById("errorMsg").style.display = "block";
-                return false;
-            }
-
-            return true;
-        }
-
-        function closePage() {
-            window.location.href = "/RiskEntry/Index";
-        }
-    </script>
 
 </body>
 </html>

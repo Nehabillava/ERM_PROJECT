@@ -7,46 +7,73 @@
 <!DOCTYPE html>
 <html>
 <head>
+
     <title>Edit Risk</title>
 
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
     <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Inter, Segoe UI;
-            background: #f4f6fb;
             margin: 0;
+            background: #f4f7fb;
+            font-family: Inter,Segoe UI,sans-serif;
+            color: #111827;
         }
 
         .page {
-            max-width: 1100px;
+            max-width: 1400px;
             margin: auto;
-            padding: 25px;
+            padding: 30px;
         }
 
-        .page-title {
-            font-size: 24px;
-            font-weight: 600;
-            margin-bottom: 15px;
+        /* HEADER */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
         }
+
+        .title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+
+        /* CARD */
 
         .card {
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
-            position: relative;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
 
-        .card-header {
-            background: #2563eb;
-            color: white;
-            padding: 14px 18px;
-            font-weight: 600;
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            color: #0f172a;
         }
 
-        .form {
-            padding: 22px;
+        /* FORM */
+
+        .form-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(2,1fr);
+            gap: 24px;
+        }
+
+        .full {
+            grid-column: span 2;
         }
 
         .form-group {
@@ -54,204 +81,510 @@
             flex-direction: column;
         }
 
-        .full {
-            grid-column: span 2;
-        }
-
         label {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
-            margin-bottom: 6px;
-            color: #6b7280;
+            margin-bottom: 8px;
+            color: #475569;
         }
 
             label span {
                 color: red;
             }
 
-        input, select, textarea {
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            background: #fafafa;
-        }
+        input,
+select,
+textarea {
 
-        textarea {
-            min-height: 90px;
-        }
+    width: 100%;
 
-            input:focus, select:focus, textarea:focus {
-                outline: none;
-                border-color: #2563eb;
-                background: white;
+    border: 1px solid #dbe2ea;
+
+    border-radius: 14px;
+
+    padding: 14px 16px;
+
+    background: #f8fafc;
+
+    font-size: 15px;
+
+    transition: 0.2s;
+}
+
+/* MODERN DROPDOWN */
+
+select {
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding-right: 48px;
+
+    background-color: #f8fafc;
+
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%236b7280' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+
+    background-repeat: no-repeat;
+
+    background-position: right 16px center;
+
+    background-size: 18px;
+
+    cursor: pointer;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    outline: none;
+
+    border-color: #4f46e5;
+
+    background: white;
+
+    box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+}
             }
 
-        .btn-group {
+        /* BUTTONS */
+        .btn-row {
+            margin-top: 32px;
             display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            grid-column: span 2;
+            align-items: center;
+            gap: 35px;
+            padding-left: 6px;
         }
+
+        /* CANCEL */
+
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 46px;
+            min-width: 105px;
+            padding: 0 22px;
+            margin-top: 10px;
+            background: #f1f5f9;
+            color: #0f172a;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            transition: 0.2s;
+        }
+
+            .btn-cancel:hover {
+                background: #e2e8f0;
+                text-decoration: none;
+            }
 
         .btn-save {
-            background: #16a34a;
-            color: white;
-            padding: 10px 18px;
-            border-radius: 8px;
+            height: 46px;
+            min-width: 190px;
+            padding: 0 28px;
+            margin-top: 10px;
             border: none;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            font-size: 18px;
+            border-radius: 14px;
+            background: #2563eb;
             color: white;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
+            box-shadow: 0 8px 20px rgba(37,99,235,0.18);
+            transition: 0.2s;
         }
 
-            .close-btn:hover {
-                transform: scale(1.2);
+            .btn-save:hover {
+                background: #1d4ed8;
+                transform: translateY(-1px);
             }
+
+
+        @@media(max-width:900px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: span 1;
+            }
+        }
+
     </style>
+
 </head>
 
 <body>
 
     <div class="page">
 
-        <div class="page-title">Edit Risk</div>
+        <!-- HEADER -->
+
+        <div class="topbar">
+
+            <div class="title">
+                Edit Risk
+            </div>
+
+
+        </div>
+
+        <!-- FORM -->
 
         <div class="card">
-            <span class="close-btn" onclick="closePage()">✕</span>
 
-            <div class="card-header">Edit Risk</div>
+            <div class="section-title">
+                Risk Information
+            </div>
 
-            <form asp-action="Edit" method="post" class="form">
+            <form asp-action="Edit"
+                  method="post">
 
-                <input type="hidden" asp-for="RiskId" />
+                <input type="hidden"
+                       asp-for="RiskId" />
 
-                <!-- Company -->
-                <div class="form-group">
-                    <label>Company <span>*</span></label>
-                    <select asp-for="Company">
-                        @foreach (var item in ViewBag.Companies)
-                        {
-                            <option value="@item">@item</option>
-                        }
-                    </select>
+                <div class="form-grid">
+
+                    <!-- FY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Financial Year <span>*</span>
+                        </label>
+
+                        <select asp-for="FinancialYear">
+
+                            <option value="2025-26">2025-26</option>
+
+                            <option value="2026-27">2026-27</option>
+
+                            <option value="2027-28">2027-28</option>
+
+                            <option value="2028-29">2028-29</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- COMPANY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Business Unit <span>*</span>
+                        </label>
+
+                        <select asp-for="Company">
+
+                            @foreach (var item in ViewBag.Companies)
+                            {
+                                <option value="@item">
+                                    @item
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- DEPARTMENT -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Department <span>*</span>
+                        </label>
+
+                        <select asp-for="Department">
+
+                            <option>IT</option>
+                            <option>Finance</option>
+                            <option>Operations</option>
+                            <option>Risk Management</option>
+                            <option>Compliance</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- FUNCTION -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Function <span>*</span>
+                        </label>
+
+                        <select asp-for="FunctionName">
+
+                            <option>Legal</option>
+                            <option>Finance</option>
+                            <option>IT</option>
+                            <option>Operations</option>
+                            <option>Compliance</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Risk Category <span>*</span>
+                        </label>
+
+                        <select asp-for="RiskCategory"
+                                id="category">
+                        </select>
+
+                    </div>
+
+                    <!-- SUB CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Risk Sub Category <span>*</span>
+                        </label>
+
+                        <select asp-for="RiskSubCategory"
+                                id="subcategory">
+                        </select>
+
+                    </div>
+
+                    <!-- TITLE -->
+
+                    <div class="form-group full">
+
+                        <label>
+                            Risk Title <span>*</span>
+                        </label>
+
+                        <input asp-for="RiskTitle" />
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-group full">
+
+                        <label>
+                            Risk Description <span>*</span>
+                        </label>
+
+                        <textarea asp-for="RiskDescription"></textarea>
+
+                    </div>
+
+                    <!-- IMPACT -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Impact <span>*</span>
+                        </label>
+
+                        <select asp-for="Impact">
+
+                            <option>Very Low (1)</option>
+                            <option>Low (2)</option>
+                            <option>Moderate (3)</option>
+                            <option>High (4)</option>
+                            <option>Very High (5)</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- LIKELIHOOD -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Likelihood <span>*</span>
+                        </label>
+
+                        <select asp-for="Likelihood">
+
+                            <option>Impossible (1)</option>
+                            <option>Possible (2)</option>
+                            <option>Probable (3)</option>
+                            <option>Likely (4)</option>
+                            <option>Most Likely (5)</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- RATING -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Risk Rating
+                        </label>
+
+                        <select asp-for="RiskRating">
+
+                            <option>Low</option>
+                            <option>Medium Low</option>
+                            <option>Medium</option>
+                            <option>Medium High</option>
+                            <option>High</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- REVIEW -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Review Frequency
+                        </label>
+
+                        <select asp-for="ReviewFrequency">
+
+                            <option>Monthly</option>
+                            <option>Quarterly</option>
+                            <option>Half Yearly</option>
+                            <option>Yearly</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- MITIGATION -->
+
+                    <div class="form-group full">
+
+                        <label>
+                            Mitigation Plan <span>*</span>
+                        </label>
+
+                        <textarea asp-for="MitigationPlan"></textarea>
+
+                    </div>
+
+                    <!-- LINE -->
+
+                    <div class="form-group full">
+
+                        <label>
+                            Line Of Action <span>*</span>
+                        </label>
+
+                        <textarea asp-for="LineOfAction"></textarea>
+
+                    </div>
+
+                    <!-- OWNER -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Risk Owner <span>*</span>
+                        </label>
+
+                        <select asp-for="RiskOwner">
+
+                            @foreach (var item in ViewBag.Owners)
+                            {
+                                <option value="@item">
+                                    @item
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- CHAMPION -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Risk Champion <span>*</span>
+                        </label>
+
+                        <select asp-for="RiskChampion">
+
+                            @foreach (var item in ViewBag.Champions)
+                            {
+                                <option value="@item">
+                                    @item
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- DATE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Target Date <span>*</span>
+                        </label>
+
+                        <input asp-for="TargetDate"
+                               type="date" />
+
+                    </div>
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Status
+                        </label>
+
+                        <select asp-for="Status">
+
+                            <option>Not Started</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+
+                        </select>
+
+                    </div>
+
                 </div>
 
-                <!-- Department -->
-                <div class="form-group">
-                    <label>Department <span>*</span></label>
-                    <select asp-for="Department">
-                        <option>IT</option>
-                        <option>Finance</option>
-                        <option>Operations</option>
-                        <option>Risk Management</option>
-                    </select>
-                </div>
+                <!-- BUTTONS -->
 
-                <!-- Category -->
-                <div class="form-group">
-                    <label>Risk Category <span>*</span></label>
-                    <select asp-for="RiskCategory" id="category"></select>
-                </div>
+                <div class="btn-row">
 
-                <!-- SubCategory -->
-                <div class="form-group">
-                    <label>Sub Category <span>*</span></label>
-                    <select asp-for="RiskSubCategory" id="subcategory"></select>
-                </div>
+                    <a href="/RiskEntry/Index"
+                       class="btn-cancel">
 
-                <!-- Title -->
-                <div class="form-group full">
-                    <label>Risk Title <span>*</span></label>
-                    <input asp-for="RiskTitle" />
-                </div>
+                        Cancel
 
-                <!-- Description -->
-                <div class="form-group full">
-                    <label>Description <span>*</span></label>
-                    <textarea asp-for="RiskDescription"></textarea>
-                </div>
+                    </a>
 
-                <!-- Impact -->
-                <div class="form-group">
-                    <label>Impact <span>*</span></label>
-                    <select asp-for="Impact">
-                        <option>Low</option>
-                        <option>Medium</option>
-                        <option>High</option>
-                    </select>
-                </div>
+                    <button type="submit"
+                            class="btn-save">
 
-                <!-- Likelihood -->
-                <div class="form-group">
-                    <label>Likelihood <span>*</span></label>
-                    <select asp-for="Likelihood">
-                        <option>Low</option>
-                        <option>Medium</option>
-                        <option>High</option>
-                    </select>
-                </div>
+                        Save Changes
 
-                <!-- Rating -->
-                <div class="form-group">
-                    <label>Risk Rating</label>
-                    <select asp-for="RiskRating">
-                        <option>Low</option>
-                        <option>Medium</option>
-                        <option>High</option>
-                    </select>
-                </div>
+                    </button>
 
-                <!-- Mitigation -->
-                <div class="form-group full">
-                    <label>Mitigation Plan <span>*</span></label>
-                    <textarea asp-for="MitigationPlan"></textarea>
-                </div>
-
-                <!-- Owner -->
-                <div class="form-group">
-                    <label>Risk Owner <span>*</span></label>
-                    <select asp-for="RiskOwner">
-                        <option>Sandeep</option>
-                        <option>Rahul</option>
-                        <option>Raghavendra</option>
-                    </select>
-                </div>
-
-                <!-- Champion -->
-                <div class="form-group">
-                    <label>Risk Champion <span>*</span></label>
-                    <select asp-for="RiskChampion">
-                        <option>Manager</option>
-                        <option>CTO</option>
-                        <option>CIO</option>
-                    </select>
-                </div>
-
-                <!-- Date -->
-                <div class="form-group">
-                    <label>Target Date <span>*</span></label>
-                    <input asp-for="TargetDate" type="date" />
-                </div>
-
-                <!-- Frequency -->
-                <div class="form-group">
-                    <label>Review Frequency</label>
-                    <select asp-for="ReviewFrequency">
-                        <option>Monthly</option>
-                        <option>Quarterly</option>
-                        <option>Yearly</option>
-                    </select>
-                </div>
-
-                <!-- Buttons -->
-                <div class="btn-group">
-                    <button type="submit" class="btn-save">Save Changes</button>
                 </div>
 
             </form>
@@ -261,49 +594,97 @@
     </div>
 
     <script>
+
         const subcategories = {
-            "Operational": ["IT Infrastructure Failure","System Downtime"],
-            "Financial": ["Credit Risk","Fraud Risk"],
-            "Strategic": ["Market Risk","Expansion Risk"]
+
+            "Operational": [
+                "IT Infrastructure Failure",
+                "System Downtime"
+            ],
+
+            "Financial": [
+                "Credit Risk",
+                "Fraud Risk"
+            ],
+
+            "Strategic": [
+                "Market Risk",
+                "Expansion Risk"
+            ],
+
+            "Compliance": [
+                "Policy Violation",
+                "Regulatory Non Compliance"
+            ]
         };
 
-        const categories = Object.keys(subcategories);
+        const categories =
+            Object.keys(subcategories);
 
-        function loadCategories() {
-            let cat = document.getElementById("category");
+        function loadCategories(){
+
+            let cat =
+                document.getElementById("category");
+
             cat.innerHTML = "";
 
             categories.forEach(c => {
-                let opt = document.createElement("option");
+
+                let opt =
+                    document.createElement("option");
+
                 opt.text = c;
+
                 opt.value = c;
-                if (c === "@Model.RiskCategory") opt.selected = true;
+
+                if(c === "@Model.RiskCategory")
+                {
+                    opt.selected = true;
+                }
+
                 cat.add(opt);
             });
 
             loadSubcategories();
         }
 
-        function loadSubcategories() {
-            let cat = document.getElementById("category").value;
-            let sub = document.getElementById("subcategory");
+        function loadSubcategories(){
+
+            let cat =
+                document.getElementById("category").value;
+
+            let sub =
+                document.getElementById("subcategory");
+
             sub.innerHTML = "";
 
             subcategories[cat].forEach(s => {
-                let opt = document.createElement("option");
+
+                let opt =
+                    document.createElement("option");
+
                 opt.text = s;
+
                 opt.value = s;
-                if (s === "@Model.RiskSubCategory") opt.selected = true;
+
+                if(s === "@Model.RiskSubCategory")
+                {
+                    opt.selected = true;
+                }
+
                 sub.add(opt);
             });
         }
 
-        document.getElementById("category").addEventListener("change", loadSubcategories);
+        document.getElementById("category")
+            .addEventListener(
+                "change",
+                loadSubcategories);
+
         loadCategories();
 
-        function closePage() {
-            window.location.href = "/RiskEntry/Index";
-        }
+        
+
     </script>
 
 </body>

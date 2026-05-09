@@ -1,119 +1,484 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html>
 <head>
-    <title>ERM</title>
+    <title>ERM System</title>
     <meta name="viewport" content="width=device-width" />
 
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
     <style>
-        body {
+
+        * {
             margin: 0;
-            font-family: 'Segoe UI';
-            background: #eef1f6;
+            padding: 0;
+            box-sizing: border-box;
         }
 
+        body {
+            font-family: Inter,Segoe UI,sans-serif;
+            background: #f1f5f9;
+            color: #111827;
+        }
+
+        /* =========================
+                           TOPBAR
+                        ========================== */
+
         .topbar {
-            height: 60px;
-            background: #1a73e8;
-            color: white;
+            height: 68px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 0 25px;
-            position: fixed; 
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1000; 
+            z-index: 2000;
         }
 
-        .user-section {
+        .top-left {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 18px;
         }
 
-        .logout-btn {
-            background: white;
-            color: #1a73e8;
-            padding: 6px 14px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
+        .menu-toggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 18px;
+            color: #334155;
+            transition: .2s;
         }
+
+            .menu-toggle:hover {
+                background: #eef2ff;
+                color: #4f46e5;
+            }
+
+        .system-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* =========================
+                           PROFILE
+                        ========================== */
+
+        .profile-area {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+            .profile-btn:hover {
+                background: #f8fafc;
+            }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#4f46e5,#6366f1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .profile-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 60px;
+            width: 200px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 18px 40px rgba(0,0,0,.08);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: none;
+        }
+
+            .profile-dropdown a {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 14px 18px;
+                text-decoration: none;
+                color: #334155;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+                .profile-dropdown a:hover {
+                    background: #f8fafc;
+                }
+
+        .profile-area:hover .profile-dropdown {
+            display: block;
+        }
+
+        /* =========================
+                           SIDEBAR
+                        ========================== */
 
         .sidebar {
-            width: 240px;
+            width: 88px;
             background: white;
-            height: calc(100vh - 60px);
             position: fixed;
-            top: 60px;
-            padding-top: 20px;
-            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+            top: 68px;
+            left: 0;
+            bottom: 0;
+            border-right: 1px solid #e2e8f0;
+            transition: .3s ease;
+            overflow-x: hidden;
+            overflow-y: auto;
+            z-index: 1500;
+            padding-top: 18px;
+        }
+
+            .sidebar.open {
+                width: 270px;
+            }
+
+        .menu-group {
+            margin-bottom: 20px;
+        }
+
+        .group-title {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0 24px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+        .sidebar.open .group-title {
+            opacity: 1;
         }
 
         .menu-item {
-            display: block;
-            padding: 14px 25px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin: 6px 12px;
+            padding: 14px 16px;
+            border-radius: 16px;
             text-decoration: none;
-            color: #444;
-            font-size: 14px;
-            transition: 0.2s;
+            color: #475569;
+            transition: .2s;
+            white-space: nowrap;
         }
 
             .menu-item:hover {
-                background: #e8f0fe;
-                color: #1a73e8;
+                background: #eef2ff;
+                color: #4f46e5;
             }
 
-        .content {
-            margin-left: 240px;
-            margin-top: 60px;
-            padding: 30px;
+            .menu-item.active {
+                background: #4f46e5;
+                color: white;
+                box-shadow: 0 10px 24px rgba(79,70,229,.18);
+            }
+
+        .menu-icon {
+            min-width: 24px;
+            text-align: center;
+            font-size: 18px;
         }
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        .menu-text {
+            opacity: 0;
+            transition: .2s;
+            font-size: 14px;
+            font-weight: 600;
         }
+
+        .sidebar.open .menu-text {
+            opacity: 1;
+        }
+
+        /* =========================
+                           CONTENT
+                        ========================== */
+
+        .content {
+            margin-top: 68px;
+            margin-left: 88px;
+            padding: 22px 28px;
+            transition: .3s ease;
+        }
+
+            .content.expand {
+                margin-left: 270px;
+            }
+
+        /* =========================
+                           SCROLLBAR
+                        ========================== */
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
     </style>
 </head>
 
 <body>
-    @{
-        var role = Context.Session.GetString("Role");
-    }
-    <div class="topbar">
-        <div><strong>ERM System</strong></div>
 
-        <div class="user-section">
-            <span>👤 @Context.Session.GetString("Username")</span>
-            <a href="/Dashboard/Logout" class="logout-btn">Logout</a>
+    @{
+        var username =
+        Context.Session.GetString("Username") ?? "User";
+    }
+
+    <!-- TOPBAR -->
+
+    <div class="topbar">
+
+        <div class="top-left">
+
+            <button class="menu-toggle"
+                    onclick="toggleSidebar()">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+            <div class="system-title">
+                ERM System
+            </div>
+
         </div>
+
+        <!-- PROFILE -->
+
+        <div class="profile-area">
+
+            <div class="profile-btn">
+
+                <div class="avatar">
+                    @username.Substring(0, 1).ToUpper()
+                </div>
+
+                <div>
+
+                    <div class="profile-name">
+                        @username
+                    </div>
+
+                    <div style="
+        font-size:11px;
+        color:#64748b;
+        margin-top:2px;
+        font-weight:600;
+    ">
+                        Administrator
+                    </div>
+
+                </div>
+
+                <i class="fa-solid fa-chevron-down"
+                   style="font-size:12px;"></i>
+
+            </div>
+
+            <div class="profile-dropdown">
+
+                <a href="/Profile/Index">
+                    <i class="fa-regular fa-user"></i>
+                    View Profile
+                </a>
+
+                <a href="/Dashboard/Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="sidebar">
-        <div class="sidebar">
+    <!-- SIDEBAR -->
 
-            <a href="/Dashboard/Index" class="menu-item">🏠 Dashboard</a>
+    <div class="sidebar"
+         id="sidebar">
 
-            <a href="/BusinessUnit/Index" class="menu-item">🏢 Business Unit Master</a>
+        <!-- DASHBOARD -->
 
-            <a href="/UserMaster/Index" class="menu-item">👥 User Master</a>
+        <div class="menu-group">
 
-            <a href="/RiskEntry/Index" class="menu-item">⚠️ Risk Entry</a>
+            <a href="/Dashboard/Index"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" ? "active" : "")">
 
-            <a href="/UserPermission/Index" class="menu-item">
-                🔐 User Permission
+                <div class="menu-icon">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+
+                <div class="menu-text">
+                    Dashboard
+                </div>
+
             </a>
 
         </div>
+
+        <!-- MASTER -->
+
+        <div class="menu-group">
+
+            <div class="group-title">
+                MASTER
+            </div>
+
+            <a href="/BusinessUnit/Index"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "BusinessUnit" ? "active" : "")">
+
+                <div class="menu-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+
+                <div class="menu-text">
+                    Business Unit
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- RISKS -->
+
+        <div class="menu-group">
+
+            <div class="group-title">
+                RISKS
+            </div>
+
+            <a href="/RiskEntry/Index"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RiskEntry" ? "active" : "")">
+
+                <div class="menu-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+
+                <div class="menu-text">
+                    Risk Register
+                </div>
+
+            </a>
+
+            <a href="/RiskApproval/Pending"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RiskApproval" ? "active" : "")">
+
+                <div class="menu-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <div class="menu-text">
+                    Pending Approvals
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- USERS -->
+
+        <div class="menu-group">
+
+            <div class="group-title">
+                USERS
+            </div>
+
+            <a href="/UserMaster/Index"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserMaster" ? "active" : "")">
+
+                <div class="menu-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div class="menu-text">
+                    User Master
+                </div>
+
+            </a>
+
+            <a href="/UserPermission/Index"
+               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserPermission" ? "active" : "")">
+
+                <div class="menu-icon">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+
+                <div class="menu-text">
+                    User Permission
+                </div>
+
+            </a>
+
+        </div>
+
     </div>
 
-    <div class="content">
+    <!-- CONTENT -->
+
+    <div class="content"
+         id="content">
+
         @RenderBody()
+
     </div>
+
+    <script>
+
+        function toggleSidebar() {
+
+            const sidebar =
+                document.getElementById('sidebar');
+
+            const content =
+                document.getElementById('content');
+
+            sidebar.classList.toggle('open');
+            content.classList.toggle('expand');
+        }
+
+    </script>
 
 </body>
 </html>
+

@@ -84,9 +84,14 @@
             position: relative;
         }
 
-            .password-wrap input {
+        .password-wrap input {
                 padding-right: 50px;
             }
+
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
 
         .toggle-pw {
             position: absolute;

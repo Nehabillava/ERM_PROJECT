@@ -3,150 +3,273 @@
 @{
     Layout = null;
     var history = ViewBag.History as List<ERP.Models.RiskQuarterlyUpdateModel>;
+
+    string currentFY = Model.FinancialYear ?? "2026-27";
+    string nextFY = "2027-28";
 }
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Risk Progress Update</title>
+
+    <title>Quarter Update</title>
 
     <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Inter, Segoe UI;
-            background: #f4f6fb;
             margin: 0;
+            background: #f4f6fb;
+            font-family: Inter,Segoe UI,sans-serif;
+            color: #111827;
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1450px;
             margin: auto;
-            padding: 30px;
+            padding: 24px;
         }
 
-        .header {
+        /* =========================
+                   TOP HEADER
+                ========================== */
+
+        .top-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
-        .title {
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -.5px;
+        }
+
+        .close-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            background: white;
             font-size: 22px;
-            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,.05);
+            transition: .2s;
         }
 
-        .subtitle {
-            font-size: 13px;
-            color: #6b7280;
-        }
+            .close-btn:hover {
+                background: #eef2ff;
+                color: #4338ca;
+            }
 
-        .btn-cancel {
-            background: #e5e7eb;
-            padding: 8px 14px;
-            border-radius: 8px;
-            text-decoration: none;
-            color: #111;
-        }
+        /* =========================
+                   CARD
+                ========================== */
 
         .card {
             background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 18px rgba(15,23,42,.04);
+            border: 1px solid #eef2f7;
         }
 
-        .form-grid {
+        /* =========================
+                   SUMMARY
+                ========================== */
+
+        .summary-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-            align-items: center;
+            grid-template-columns: repeat(3,1fr);
+            gap: 30px;
         }
 
-        input, select {
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            font-size: 14px;
+        .summary-item {
+            font-size: 15px;
+            line-height: 2;
+            color: #374151;
         }
 
-        textarea {
-            grid-column: span 3;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            font-size: 14px;
-            min-height: 90px;
-            line-height: 1.5;
-            vertical-align: top;
-            resize: none;
-        }
-
-            textarea:focus {
-                outline: none;
-                border-color: #2563eb;
+            .summary-item strong {
+                color: #111827;
             }
 
-        .date-box {
-            padding: 10px;
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            font-size: 14px;
+        /* =========================
+                   SECTION TITLE
+                ========================== */
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 26px;
+            color: #111827;
+        }
+
+        /* =========================
+                   FORM
+                ========================== */
+
+        .row-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .row-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
             color: #6b7280;
+            margin-bottom: 8px;
+            font-weight: 600;
         }
 
-        .btn-save {
-            margin-top: 15px;
-            background: #2563eb;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
+        select,
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #dbe2ea;
+            background: #fafbfc;
+            font-size: 14px;
+            transition: .2s;
         }
 
-            .btn-save:hover {
-                background: #1d4ed8;
+            select:focus,
+            input:focus {
+                outline: none;
+                border-color: #4f46e5;
+                background: white;
             }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            padding-right: 46px;
+            border-radius: 12px;
+            border: 1px solid #dbe2ea;
+            background-color: #fafbfc;
+            font-size: 14px;
+            transition: .2s;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+
+            select:focus {
+                outline: none;
+                border-color: #4f46e5;
+                background-color: white;
+                box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+            }
+
+        .readonly {
+            background: #eef2ff;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* =========================
+                   BUTTON
+                ========================== */
+
+        .save-btn {
+            margin-top: 8px;
+            background: linear-gradient(135deg,#4f46e5,#4338ca);
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+            .save-btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 10px 24px rgba(79,70,229,.18);
+            }
+
+        /* =========================
+                   TABLE
+                ========================== */
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .fy-filter {
+            width: 180px;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
         }
 
+        thead {
+            background: #f8fafc;
+        }
+
         th {
-            text-align: left;
-            padding: 12px;
-            font-size: 13px;
+            padding: 14px;
+            font-size: 12px;
             color: #6b7280;
-            border-bottom: 1px solid #eee;
+            text-align: left;
+            border: 1px solid #eef2f7;
         }
 
         td {
-            padding: 12px;
-            border-bottom: 1px solid #f1f1f1;
+            padding: 14px;
+            font-size: 14px;
+            border: 1px solid #eef2f7;
         }
 
-        .progress-bar {
-            height: 6px;
-            background: #e5e7eb;
-            border-radius: 5px;
-            margin-top: 4px;
+        @@media(max-width:1200px) {
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .row-grid-4 {
+                grid-template-columns: repeat(2,1fr);
+            }
         }
 
-        .progress-fill {
-            height: 100%;
-            background: #16a34a;
-            border-radius: 5px;
-        }
-
-        .no-data {
-            text-align: center;
-            padding: 15px;
-            color: #9ca3af;
-        }
     </style>
+
 </head>
 
 <body>
@@ -154,104 +277,435 @@
     <div class="container">
 
         <!-- HEADER -->
-        <div class="header">
-            <div>
-                <div class="title">Risk Progress Update</div>
-                <div class="subtitle">Risk: @ViewBag.RiskTitle</div>
+
+        <div class="top-header">
+
+            <div class="page-title">
+                Quarter Update
             </div>
-            <a href="/RiskEntry/Index" class="btn-cancel">Cancel</a>
+
+            <button class="close-btn"
+                    onclick="window.location.href='/RiskEntry'">
+                ✕
+            </button>
+
         </div>
 
-        <!-- FORM -->
+        <!-- SUMMARY -->
+
         <div class="card">
 
-            <form method="post">
-                <input type="hidden" name="RiskId" value="@Model.RiskId" />
+            <div class="summary-grid">
 
-                <div class="form-grid">
+                <div class="summary-item">
 
-                    <!-- Quarter -->
-                    <select name="Quarter" required>
-                        <option value="">Select Quarter</option>
-                        <option value="Q1">Q1 (Jan–Mar)</option>
-                        <option value="Q2">Q2 (Apr–Jun)</option>
-                        <option value="Q3">Q3 (Jul–Sep)</option>
-                        <option value="Q4">Q4 (Oct–Dec)</option>
-                    </select>
-
-                    <!-- Progress -->
-                    <input type="number" name="Progress"
-                           placeholder="Progress (%)"
-                           min="0" max="100" required />
-
-                    <!-- Date -->
-                    <div class="date-box">
-                        @DateTime.Now.ToString("dd-MM-yyyy")
+                    <div>
+                        <strong>Risk ID:</strong>
+                        @Model.RiskId
                     </div>
 
-                    <!-- Comments -->
-                    <textarea name="Comments" placeholder="Enter update comments (optional)"></textarea>
+                    <div>
+                        <strong>Risk Owner:</strong>
+                        @Model.RiskOwner
+                    </div>
 
                 </div>
 
-                <button type="submit" class="btn-save">Save Update</button>
+                <div class="summary-item">
+
+                    <div>
+                        <strong>Business Unit:</strong>
+                        @Model.Company
+                    </div>
+
+                    <div>
+                        <strong>Risk Champion:</strong>
+                        @Model.RiskChampion
+                    </div>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <div>
+                        <strong>Function:</strong>
+                        @Model.FunctionName
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- QUARTER FORM -->
+
+        <div class="card">
+
+            <div class="section-title">
+                Quarter Rating
+            </div>
+
+            <form method="post">
+
+                <input type="hidden" name="RiskId" value="@Model.RiskId" />
+
+                <!-- HIDDEN SAVE FIELDS -->
+
+                <input type="hidden" name="GrossImpact" id="hiddenGrossImpact" />
+                <input type="hidden" name="GrossLikelihood" id="hiddenGrossLikelihood" />
+                <input type="hidden" name="GrossScore" id="hiddenGrossScore" />
+                <input type="hidden" name="GrossRating" id="hiddenGrossRating" />
+
+                <input type="hidden" name="ResidualImpact" id="hiddenResidualImpact" />
+                <input type="hidden" name="ResidualLikelihood" id="hiddenResidualLikelihood" />
+                <input type="hidden" name="ResidualScore" id="hiddenResidualScore" />
+                <input type="hidden" name="ResidualRating" id="hiddenResidualRating" />
+
+                <!-- ROW 1 -->
+
+                <div class="row-grid-2">
+
+                    <div class="form-group">
+
+                        <label>Financial Year</label>
+
+                        <select name="FinancialYear" id="financialYear">
+
+                            <option value="@currentFY">
+                                @currentFY
+                            </option>
+
+                            <option value="@nextFY">
+                                @nextFY
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Quarter</label>
+
+                        <select name="Quarter">
+
+                            <option value="Q1">Q1</option>
+                            <option value="Q2">Q2</option>
+                            <option value="Q3">Q3</option>
+                            <option value="Q4">Q4</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- ROW 2 -->
+
+                <div class="row-grid-4">
+
+                    <div class="form-group">
+
+                        <label>Gross Impact</label>
+
+                        <select id="grossImpact">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3">Moderate (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Gross Likelihood</label>
+
+                        <select id="grossLikelihood">
+                            <option value="1">Impossible (1)</option>
+                            <option value="2">Possible (2)</option>
+                            <option value="3">Probable (3)</option>
+                            <option value="4">Likely (4)</option>
+                            <option value="5">Most Likely (5)</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Gross Score</label>
+
+                        <input type="text"
+                               id="grossScore"
+                               class="readonly"
+                               readonly />
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Gross Rating</label>
+
+                        <input type="text"
+                               id="grossRating"
+                               class="readonly"
+                               readonly />
+
+                    </div>
+
+                </div>
+
+                <!-- ROW 3 -->
+
+                <div class="row-grid-4">
+
+                    <div class="form-group">
+
+                        <label>Residual Impact</label>
+
+                        <select id="residualImpact">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3">Moderate (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Residual Likelihood</label>
+
+                        <select id="residualLikelihood">
+                            <option value="1">Impossible (1)</option>
+                            <option value="2">Possible (2)</option>
+                            <option value="3">Probable (3)</option>
+                            <option value="4">Likely (4)</option>
+                            <option value="5">Most Likely (5)</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Residual Score</label>
+
+                        <input type="text"
+                               id="residualScore"
+                               class="readonly"
+                               readonly />
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Residual Rating</label>
+
+                        <input type="text"
+                               id="residualRating"
+                               class="readonly"
+                               readonly />
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="save-btn">
+                    Save Quarter Update
+                </button>
 
             </form>
 
         </div>
 
         <!-- HISTORY -->
+
         <div class="card">
 
-            <div style="font-weight:600; margin-bottom:10px;">Update History</div>
+            <div class="table-header">
+
+                <div class="table-title">
+                    Quarter History
+                </div>
+
+                <select class="fy-filter" id="historyFY">
+
+                    <option value="@currentFY">
+                        @currentFY
+                    </option>
+
+                    <option value="@nextFY">
+                        @nextFY
+                    </option>
+
+                </select>
+
+            </div>
 
             <table>
+
                 <thead>
+
                     <tr>
+
                         <th>Quarter</th>
-                        <th>Progress</th>
-                        <th>Comments</th>
-                        <th>Date</th>
+                        <th>Gross Impact</th>
+                        <th>Gross Likelihood</th>
+                        <th>Gross Score</th>
+                        <th>Gross Rating</th>
+                        <th>Residual Impact</th>
+                        <th>Residual Likelihood</th>
+                        <th>Residual Score</th>
+                        <th>Residual Rating</th>
+
                     </tr>
+
                 </thead>
 
                 <tbody>
+
                     @if (history != null && history.Count > 0)
                     {
                         foreach (var h in history)
                         {
                             <tr>
+
                                 <td>@h.Quarter</td>
+                                <td>@h.GrossImpact</td>
+                                <td>@h.GrossLikelihood</td>
+                                <td>@h.GrossScore</td>
+                                <td>@h.GrossRating</td>
+                                <td>@h.ResidualImpact</td>
+                                <td>@h.ResidualLikelihood</td>
+                                <td>@h.ResidualScore</td>
+                                <td>@h.ResidualRating</td>
 
-                                <td>
-                                    <div>@h.Progress %</div>
-                                    <div class="progress-bar">
-                                        <div class="progress-fill"
-                                             style="width:@h.Progress%">
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td>@h.Comments</td>
-
-                                <td>@h.UpdatedDate?.ToString("dd-MM-yyyy")</td>
                             </tr>
                         }
                     }
-                    else
-                    {
-                        <tr>
-                            <td colspan="4" class="no-data">
-                                No updates recorded yet
-                            </td>
-                        </tr>
-                    }
+
                 </tbody>
+
             </table>
 
         </div>
 
     </div>
+
+    <script>
+
+        const grossImpact =
+            document.getElementById("grossImpact");
+
+        const grossLikelihood =
+            document.getElementById("grossLikelihood");
+
+        const residualImpact =
+            document.getElementById("residualImpact");
+
+        const residualLikelihood =
+            document.getElementById("residualLikelihood");
+
+        function getRating(score){
+
+            if(score <= 5)
+                return "Low";
+
+            if(score <= 8)
+                return "Medium Low";
+
+            if(score <= 12)
+                return "Medium";
+
+            if(score <= 16)
+                return "Medium High";
+
+            return "High";
+        }
+
+        function calculateGross(){
+
+            let score =
+                parseInt(grossImpact.value)
+                *
+                parseInt(grossLikelihood.value);
+
+            let rating = getRating(score);
+
+            document.getElementById(
+                "grossScore").value = score;
+
+            document.getElementById(
+                "grossRating").value = rating;
+
+            document.getElementById(
+                "hiddenGrossImpact").value =
+                        grossImpact.options[grossImpact.selectedIndex].text.split(" (")[0];
+
+            document.getElementById(
+                "hiddenGrossLikelihood").value =
+                        grossLikelihood.options[grossLikelihood.selectedIndex].text.split(" (")[0];
+
+            document.getElementById(
+                "hiddenGrossScore").value = score;
+
+            document.getElementById(
+                "hiddenGrossRating").value = rating;
+        }
+
+        function calculateResidual(){
+
+            let score =
+                parseInt(residualImpact.value)
+                *
+                parseInt(residualLikelihood.value);
+
+            let rating = getRating(score);
+
+            document.getElementById(
+                "residualScore").value = score;
+
+            document.getElementById(
+                "residualRating").value = rating;
+
+            document.getElementById(
+                "hiddenResidualImpact").value =
+                        residualImpact.options[residualImpact.selectedIndex].text.split(" (")[0];
+
+            document.getElementById(
+                "hiddenResidualLikelihood").value =
+                residualLikelihood.options[residualLikelihood.selectedIndex].text.split(" (")[0];
+
+            document.getElementById(
+                "hiddenResidualScore").value = score;
+
+            document.getElementById(
+                "hiddenResidualRating").value = rating;
+        }
+
+        grossImpact.addEventListener(
+            "change",
+            calculateGross);
+
+        grossLikelihood.addEventListener(
+            "change",
+            calculateGross);
+
+        residualImpact.addEventListener(
+            "change",
+            calculateResidual);
+
+        residualLikelihood.addEventListener(
+            "change",
+            calculateResidual);
+
+        calculateGross();
+        calculateResidual();
+
+    </script>
 
 </body>
 </html>

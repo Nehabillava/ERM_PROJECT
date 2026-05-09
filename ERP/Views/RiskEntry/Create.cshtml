@@ -155,6 +155,7 @@
                 color: #fee2e2;
                 transform: scale(1.1);
             }
+
     </style>
 </head>
 
@@ -168,6 +169,20 @@
 
             <form method="post" action="/RiskEntry/Save" class="form">
 
+                <!-- Finacial Year -->
+                <div class="form-group">
+                    <label>Financial Year <span>*</span></label>
+
+                    <select name="FinancialYear">
+
+                        <option>2025-26</option>
+
+                        <option selected>2026-27</option>
+
+                        <option>2027-28</option>
+
+                    </select>
+                </div>
                 <!-- Company -->
                 <div class="form-group">
                     <label>Company <span>*</span></label>
@@ -193,6 +208,23 @@
                         <option>Marketing</option>
                         <option>Digital Solutions</option>
                     </select>
+                </div>
+
+                <!-- Function -->
+                <div class="form-group">
+
+                    <label>Function <span>*</span></label>
+
+                    <select name="FunctionName">
+
+                        <option>Legal</option>
+                        <option>Finance</option>
+                        <option>IT</option>
+                        <option>Operations</option>
+                        <option>Compliance</option>
+
+                    </select>
+
                 </div>
 
                 <!-- Category -->
@@ -259,24 +291,58 @@
                     <textarea name="MitigationPlan"></textarea>
                 </div>
 
+                <!-- Line of Action -->
+                <div class="form-group full">
+
+                    <label>Line Of Action <span>*</span></label>
+
+                    <textarea name="LineOfAction"></textarea>
+
+                </div>
+
+                <!-- Owner -->
                 <!-- Owner -->
                 <div class="form-group">
+
                     <label>Risk Owner <span>*</span></label>
+
                     <select name="RiskOwner">
-                        <option>Raghavendra</option>
-                        <option>Sandeep</option>
-                        <option>Rahul</option>
+
+                        <option value="">
+                            Select Risk Owner
+                        </option>
+
+                        @foreach (var item in ViewBag.Owners)
+                        {
+                            <option value="@item">
+                                @item
+                            </option>
+                        }
+
                     </select>
+
                 </div>
 
                 <!-- Champion -->
                 <div class="form-group">
+
                     <label>Risk Champion <span>*</span></label>
+
                     <select name="RiskChampion">
-                        <option>CIO</option>
-                        <option>CTO</option>
-                        <option>Manager</option>
+
+                        <option value="">
+                            Select Risk Champion
+                        </option>
+
+                        @foreach (var item in ViewBag.Champions)
+                        {
+                            <option value="@item">
+                                @item
+                            </option>
+                        }
+
                     </select>
+
                 </div>
 
                 <!-- Date -->
