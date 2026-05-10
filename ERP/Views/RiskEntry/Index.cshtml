@@ -229,7 +229,7 @@
     <div class="filters">
 
         <div class="filter-group">
-            <label>Company</label>
+            <label>Business Unit</label>
             <select id="companyFilter">
                 <option value="">All</option>
                 @foreach (var c in Model.Select(x => x.Company).Distinct())
@@ -251,23 +251,23 @@
         </div>
 
         <div class="filter-group">
+            <label>Function</label>
+            <select id="functionFilter">
+                <option value="">All</option>
+                @foreach (var f in Model.Select(x => x.FunctionName).Distinct())
+                {
+                    <option value="@f">@f</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-group">
             <label>Status</label>
             <select id="statusFilter">
                 <option value="">All</option>
                 <option>Not Started</option>
                 <option>In Progress</option>
                 <option>Completed</option>
-            </select>
-        </div>
-
-        <div class="filter-group">
-            <label>Category</label>
-            <select id="categoryFilter">
-                <option value="">All</option>
-                @foreach (var cat in Model.Select(x => x.RiskCategory).Distinct())
-                {
-                    <option value="@cat">@cat</option>
-                }
             </select>
         </div>
 
@@ -381,25 +381,39 @@
     }
 
     /* FILTER + SEARCH */
-    document.querySelectorAll("#companyFilter, #deptFilter, #statusFilter, #categoryFilter, #searchBox")
-        .forEach(el => el.addEventListener("input", applyFilters));
+    document.querySelectorAll(
+    "#companyFilter, #deptFilter, #functionFilter, #statusFilter, #searchBox"
+    )
+    .forEach(el => el.addEventListener("input", applyFilters));
 
     function applyFilters() {
-        let search = document.getElementById("searchBox").value.toLowerCase();
-        let company = document.getElementById("companyFilter").value.toLowerCase();
-        let dept = document.getElementById("deptFilter").value.toLowerCase();
-        let status = document.getElementById("statusFilter").value.toLowerCase();
-        let category = document.getElementById("categoryFilter").value.toLowerCase();
 
-        document.querySelectorAll("#riskTable tbody tr").forEach(row => {
+        let search =
+            document.getElementById("searchBox").value.toLowerCase();
+
+        let company =
+            document.getElementById("companyFilter").value.toLowerCase();
+
+        let dept =
+            document.getElementById("deptFilter").value.toLowerCase();
+
+        let func =
+            document.getElementById("functionFilter").value.toLowerCase();
+
+        let status =
+            document.getElementById("statusFilter").value.toLowerCase();
+
+        document.querySelectorAll("#riskTable tbody tr")
+            .forEach(row => {
+
             let text = row.innerText.toLowerCase();
 
             let show =
                 text.includes(search) &&
                 (company === "" || text.includes(company)) &&
                 (dept === "" || text.includes(dept)) &&
-                (status === "" || text.includes(status)) &&
-                (category === "" || text.includes(category));
+                (func === "" || text.includes(func)) &&
+                (status === "" || text.includes(status));
 
             row.style.display = show ? "" : "none";
         });
