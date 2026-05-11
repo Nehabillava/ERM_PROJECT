@@ -1,10 +1,286 @@
-﻿@{
+﻿<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+@using System.Text.Json
+@model ERP.Models.DashboardViewModel
+
+@{
     Layout = "_Layout";
 }
 
-<div class="card">
-    <h2>Welcome, @ViewBag.Username 👋</h2>
-    <p>You are logged in successfully.</p>
-    <p>Your User ID: @ViewBag.UserId</p>
-    <p>Role: @ViewBag.Role</p>
-</div>
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2>
+            Welcome, @ViewBag.Username 👋
+        </h2>
+
+        <a asp-action="LineOfAction"
+           class="btn btn-primary">
+            Open Line Of Action
+        </a>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <form method="get">
+
+        <div class="row mb-4">
+
+            <div class="col-md-3">
+
+                <label>Financial Year</label>
+
+                <select name="financialYear"
+                        class="form-select">
+
+                    <option value="">All</option>
+
+                    @foreach (var fy in Model.FinancialYears)
+                    {
+                        <option value="@fy">
+                            @fy
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <label>Business Unit</label>
+
+                <select name="businessUnit"
+                        class="form-select">
+
+                    <option value="">All</option>
+
+                    @foreach (var bu in Model.BusinessUnits)
+                    {
+                        <option value="@bu">
+                            @bu
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+
+                <button type="submit"
+                        class="btn btn-success w-100">
+                    Apply
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- KPI CARDS -->
+
+
+    <!-- CHARTS -->
+
+    <div class="row g-4">
+
+        <!-- Business Unit Chart -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title mb-3">
+                        Risks By Business Unit
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="businessChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Quarter Chart -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title mb-3">
+                        Risks By Quarter
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="quarterChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Function Chart -->
+
+        <div class="col-lg-4 col-md-12">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title mb-3">
+                        Risks By Function
+                    </h5>
+
+                    <div class="chart-container">
+                        <canvas id="functionChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // =========================
+        // Business Unit Chart
+        // =========================
+
+        new Chart(document.getElementById('businessChart'), {
+
+            type: 'bar',
+
+            data: {
+
+                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Keys)),
+
+                datasets: [{
+
+                    label: 'Total Risks',
+
+                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Values)),
+
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // =========================
+        // Quarter Chart
+        // =========================
+
+        new Chart(document.getElementById('quarterChart'), {
+
+            type: 'pie',
+
+            data: {
+
+                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Keys)),
+
+                datasets: [{
+
+                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Values))
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // =========================
+        // Function Chart
+        // =========================
+
+        new Chart(document.getElementById('functionChart'), {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Keys)),
+
+                datasets: [{
+
+                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Values))
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+    </script>
+
+    <style>
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .card {
+            border-radius: 14px;
+        }
+
+        .card-title {
+            font-weight: 600;
+        }
+
+    </style>

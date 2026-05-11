@@ -284,11 +284,15 @@ textarea:focus {
                             Business Unit <span>*</span>
                         </label>
 
-                        <select asp-for="Company">
+                        <select asp-for="Company"
+                                id="companyDropdown"
+                                class="form-control">
+
+                            <option value="">Select Business Unit</option>
 
                             @foreach (var item in ViewBag.Companies)
                             {
-                                <option value="@item">
+                                <option value="@item.Trim()">
                                     @item
                                 </option>
                             }
@@ -500,14 +504,12 @@ textarea:focus {
                             Risk Owner <span>*</span>
                         </label>
 
-                        <select asp-for="RiskOwner">
+                        <select asp-for="RiskOwner"
+                                id="ownerDropdown">
 
-                            @foreach (var item in ViewBag.Owners)
-                            {
-                                <option value="@item">
-                                    @item
-                                </option>
-                            }
+                            <option value="">
+                                Select Risk Owner
+                            </option>
 
                         </select>
 
@@ -521,14 +523,12 @@ textarea:focus {
                             Risk Champion <span>*</span>
                         </label>
 
-                        <select asp-for="RiskChampion">
-
-                            @foreach (var item in ViewBag.Champions)
-                            {
-                                <option value="@item">
-                                    @item
-                                </option>
-                            }
+                        <select asp-for="RiskChampion"
+                                id="championDropdown">
+                                <option value="">
+        Select Risk Champion
+    </option>
+                            
 
                         </select>
 
@@ -682,10 +682,107 @@ textarea:focus {
                 loadSubcategories);
 
         loadCategories();
+        </script>
 
-        
+    
+
+    
+
+    <script>
+
+        async function loadUsers(company) {
+
+            let ownerDropdown =
+                document.getElementById("ownerDropdown");
+
+            let championDropdown =
+                document.getElementById("championDropdown");
+
+                    if (!company) {
+
+            ownerDropdown.innerHTML =
+                '<option value="">Select Risk Owner</option>';
+
+            championDropdown.innerHTML =
+                '<option value="">Select Risk Champion</option>';
+
+            return;
+        }
+
+                    company = encodeURIComponent(company);
+
+        let response =
+            await fetch(`/RiskEntry/GetUsersByCompany?company=${company}`);
+
+            let data =
+                await response.json();
+
+            
+
+            // CLEAR
+
+            ownerDropdown.innerHTML =
+                '<option value="">Select Risk Owner</option>';
+
+            championDropdown.innerHTML =
+                '<option value="">Select Risk Champion</option>';
+
+            // OWNERS
+
+            data.owners.forEach(owner => {
+
+                let option =
+                    document.createElement("option");
+
+                        option.value = owner;
+                        option.text = owner;
+
+                        if (owner === "@Model.RiskOwner") {
+                            option.selected = true;
+                        }
+
+                ownerDropdown.appendChild(option);
+            });
+
+            // CHAMPIONS
+
+            data.champions.forEach(champion => {
+
+                let option =
+                    document.createElement("option");
+
+                        option.value = champion;
+                        option.text = champion;
+
+                        if (champion === "@Model.RiskChampion") {
+                            option.selected = true;
+                        }
+
+                championDropdown.appendChild(option);
+            });
+        }
+
+        // COMPANY CHANGE
+
+        document.getElementById("companyDropdown")
+            .addEventListener("change", function () {
+
+            loadUsers(this.value);
+        });
 
     </script>
 
-</body>
-</html>
+    <script>
+
+        window.addEventListener("load", function () {
+
+            loadUsers(
+                document.getElementById("companyDropdown").value
+            );
+        });
+
+    </script>
+
+    </body>
+
+    </html>

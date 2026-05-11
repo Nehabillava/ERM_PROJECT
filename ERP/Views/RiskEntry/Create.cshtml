@@ -186,11 +186,15 @@
                 <!-- Company -->
                 <div class="form-group">
                     <label>Company <span>*</span></label>
-                    <select name="Company" required>
+                    <select name="Company"
+                            id="companyDropdown"
+                            required>
                         <option value="">Select Company</option>
                         @foreach (var item in ViewBag.Companies)
                         {
-                            <option value="@item">@item</option>
+                            <option value="@item.Trim()">
+                                @item
+                            </option>
                         }
                     </select>
                 </div>
@@ -306,18 +310,15 @@
 
                     <label>Risk Owner <span>*</span></label>
 
-                    <select name="RiskOwner">
+                    <select name="RiskOwner"
+                            id="ownerDropdown"
+                    required>
 
                         <option value="">
                             Select Risk Owner
                         </option>
 
-                        @foreach (var item in ViewBag.Owners)
-                        {
-                            <option value="@item">
-                                @item
-                            </option>
-                        }
+                        
 
                     </select>
 
@@ -328,18 +329,14 @@
 
                     <label>Risk Champion <span>*</span></label>
 
-                    <select name="RiskChampion">
+                    <select name="RiskChampion"
+                            id="championDropdown" required>
 
                         <option value="">
                             Select Risk Champion
                         </option>
 
-                        @foreach (var item in ViewBag.Champions)
-                        {
-                            <option value="@item">
-                                @item
-                            </option>
-                        }
+                        
 
                     </select>
 
@@ -400,20 +397,107 @@
 
             subcategories[category].forEach(s => {
                 let opt = document.createElement("option");
-                opt.text = s;
-                sub.add(opt);
+                        opt.text = s;
+        opt.value = s;
+        sub.add(opt);
             });
         }
 
-        function resetForm() {
+                function resetForm() {
+
             setTimeout(() => {
-                loadSubcategories(); // reload default subcategory
+
+                loadSubcategories();
+
+                document.getElementById("ownerDropdown").innerHTML =
+                    '<option value="">Select Risk Owner</option>';
+
+                document.getElementById("championDropdown").innerHTML =
+                    '<option value="">Select Risk Champion</option>';
+
             }, 0);
         }
 
         document.getElementById("category").addEventListener("change", loadSubcategories);
         loadSubcategories();
+
+            </script>
+     
+
+    <script>
+
+        document.getElementById("companyDropdown")
+            .addEventListener("change", async function () {
+
+                        let company =
+        encodeURIComponent(this.value);
+
+                    let ownerDropdown =
+                document.getElementById("ownerDropdown");
+
+            let championDropdown =
+                document.getElementById("championDropdown");
+
+        if (!company) {
+
+            ownerDropdown.innerHTML =
+                '<option value="">Select Risk Owner</option>';
+
+            championDropdown.innerHTML =
+                '<option value="">Select Risk Champion</option>';
+
+            return;
+        }
+
+                let response =
+        await fetch(`/RiskEntry/GetUsersByCompany?company=${company}`);
+
+            let data =
+                await response.json();
+
+            
+
+            // CLEAR OLD VALUES
+
+            ownerDropdown.innerHTML =
+                '<option value="">Select Risk Owner</option>';
+
+            championDropdown.innerHTML =
+                '<option value="">Select Risk Champion</option>';
+
+            // LOAD OWNERS
+
+            data.owners.forEach(owner => {
+
+                let option =
+                    document.createElement("option");
+
+                option.value = owner;
+
+                option.text = owner;
+
+                ownerDropdown.appendChild(option);
+            });
+
+            // LOAD CHAMPIONS
+
+            data.champions.forEach(champion => {
+
+                let option =
+                    document.createElement("option");
+
+                option.value = champion;
+
+                option.text = champion;
+
+                championDropdown.appendChild(option);
+            });
+
+        });
+
     </script>
+
+    
 
 </body>
 </html>

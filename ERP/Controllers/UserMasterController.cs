@@ -16,21 +16,69 @@ namespace ERP.Controllers
         // =========================
         // LIST USERS
         // =========================
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string search = "",
+            int page = 1)
         {
             var role = HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
                 return RedirectToAction("Index", "Dashboard");
 
-            List<UserMasterModel> users = new List<UserMasterModel>();
+            int pageSize = 10;
+
+            List<UserMasterModel> users = new();
 
             using var conn = new MySqlConnection(_connString);
+
             await conn.OpenAsync();
 
-            var cmd = new MySqlCommand(
-                "SELECT UserId, Username, FullName, Email, Mobile, Role, Status FROM user_master",
+            // TOTAL COUNT
+
+            var countCmd = new MySqlCommand(@"
+                SELECT COUNT(*)
+                FROM user_master
+                WHERE
+                    FullName LIKE @search
+                    OR Username LIKE @search
+                    OR Email LIKE @search",
                 conn);
+
+            countCmd.Parameters.AddWithValue(
+                "@search",
+                "%" + search + "%");
+
+            int totalUsers =
+                Convert.ToInt32(await countCmd.ExecuteScalarAsync());
+
+            int totalPages =
+                (int)Math.Ceiling((double)totalUsers / pageSize);
+
+            // PAGINATION QUERY
+
+            int offset = (page - 1) * pageSize;
+
+            var cmd = new MySqlCommand(@"
+        SELECT UserId,
+            Username,
+            FullName,
+            Email,
+            Mobile,
+            Role,
+            Status
+        FROM user_master
+        WHERE
+            FullName LIKE @search
+            OR Username LIKE @search
+            OR Email LIKE @search
+        ORDER BY UserId DESC
+        LIMIT @PageSize OFFSET @Offset", conn);
+
+            cmd.Parameters.AddWithValue("@PageSize", pageSize);
+            cmd.Parameters.AddWithValue(
+                "@search",
+                "%" + search + "%");
+            cmd.Parameters.AddWithValue("@Offset", offset);
 
             using var reader = await cmd.ExecuteReaderAsync();
 
@@ -47,6 +95,10 @@ namespace ERP.Controllers
                     Status = reader["Status"]?.ToString()
                 });
             }
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.Search = search;
 
             return View(users);
         }
@@ -129,6 +181,86 @@ namespace ERP.Controllers
                 conn);
 
             cmd.Parameters.AddWithValue("@id", id);
+
+            await cmd.ExecuteNonQueryAsync();
+
+            return RedirectToAction("Index");
+        }
+
+        // =========================
+        // OPEN EDIT PAGE
+        // =========================
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin")
+                return RedirectToAction("Index", "Dashboard");
+
+            UserMasterModel user = new();
+
+            using var conn = new MySqlConnection(_connString);
+
+            await conn.OpenAsync();
+
+            var cmd = new MySqlCommand(@"
+        SELECT UserId,
+               Username,
+               FullName,
+               Email,
+               Mobile,
+               Status
+        FROM user_master
+        WHERE UserId=@id", conn);
+
+            cmd.Parameters.AddWithValue("@id", id);
+
+            using var reader = await cmd.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync())
+            {
+                user.UserId = reader.GetInt32("UserId");
+                user.Username = reader["Username"]?.ToString();
+                user.FullName = reader["FullName"]?.ToString();
+                user.Email = reader["Email"]?.ToString();
+                user.Mobile = reader["Mobile"]?.ToString();
+                user.Status = reader["Status"]?.ToString();
+            }
+
+            return View(user);
+        }
+
+        // =========================
+        // UPDATE USER
+        // =========================
+
+        [HttpPost]
+        public async Task<IActionResult> Update(UserMasterModel model)
+        {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin")
+                return RedirectToAction("Index", "Dashboard");
+
+            using var conn = new MySqlConnection(_connString);
+
+            await conn.OpenAsync();
+
+            var cmd = new MySqlCommand(@"
+        UPDATE user_master
+        SET
+            FullName=@FullName,
+            Email=@Email,
+            Mobile=@Mobile,
+            Status=@Status
+        WHERE UserId=@UserId", conn);
+
+            cmd.Parameters.AddWithValue("@UserId", model.UserId);
+            cmd.Parameters.AddWithValue("@FullName", model.FullName ?? "");
+            cmd.Parameters.AddWithValue("@Email", model.Email ?? "");
+            cmd.Parameters.AddWithValue("@Mobile", model.Mobile ?? "");
+            cmd.Parameters.AddWithValue("@Status", model.Status ?? "Active");
 
             await cmd.ExecuteNonQueryAsync();
 

@@ -40,6 +40,8 @@ SELECT
 
 rm.*,
 
+bm.BUName AS CompanyName,
+
 (
     SELECT COUNT(*)
     FROM risk_status_history rsh
@@ -48,6 +50,9 @@ rm.*,
 ) AS PendingCount
 
 FROM Risk_Master rm
+
+LEFT JOIN BU_Master bm
+ON rm.Company = bm.BUName
 
 ORDER BY rm.RiskId DESC
 
@@ -67,7 +72,7 @@ ORDER BY rm.RiskId DESC
                         reader["FinancialYear"]?.ToString(),
 
                     Company =
-                        reader["Company"]?.ToString(),
+    reader["CompanyName"]?.ToString(),
 
                     Department =
                         reader["Department"]?.ToString(),
@@ -302,7 +307,12 @@ ORDER BY Id DESC
                 var statusCmd = new MySqlCommand(@"
 SELECT * FROM risk_status_history
 WHERE RiskId=@RiskId
-ORDER BY Id DESC
+ORDER BY
+CASE
+    WHEN ApprovalStatus IN ('Approved','Rejected')
+    THEN ApprovedDate
+    ELSE UpdatedDate
+END DESC
 ", conn);
 
                 statusCmd.Parameters.AddWithValue("@RiskId", id);
@@ -386,7 +396,7 @@ ORDER BY Id DESC
                 return RedirectToAction("Index", "Login");
             }
 
-            List<string> companies = new();
+            var companies = new List<dynamic>();
             List<string> categories = new();
 
             List<string> owners = new();
@@ -400,17 +410,21 @@ ORDER BY Id DESC
             // LOAD COMPANIES
             // =========================
 
-            var cmd = new MySqlCommand(
-                "SELECT BUName FROM BU_Master WHERE Status='Active'",
-                conn);
+
+            var cmd = new MySqlCommand(@"
+                SELECT BUName
+                FROM BU_Master
+                WHERE Status='Active'
+", conn);
 
             using (var reader = await cmd.ExecuteReaderAsync())
             {
                 while (await reader.ReadAsync())
                 {
-                    companies.Add(
-                        reader["BUName"].ToString());
-                }
+            companies.Add(
+reader["BUName"].ToString()
+);
+        }
             }
 
             // =========================
@@ -572,9 +586,9 @@ VALUES
         {
             var risk = await GetRiskById(id);
 
-            List<string> companies = new List<string>();
+    List<string> companies = new();
 
-            List<string> owners = new List<string>();
+    List<string> owners = new List<string>();
 
             List<string> champions = new List<string>();
 
@@ -589,8 +603,8 @@ VALUES
 
             var companyCmd = new MySqlCommand(@"
     SELECT BUName
-    FROM BU_Master
-    WHERE Status='Active'
+FROM BU_Master
+WHERE Status='Active'
     ", conn);
 
             using (var reader =
@@ -598,9 +612,10 @@ VALUES
             {
                 while (await reader.ReadAsync())
                 {
-                    companies.Add(
-                        reader["BUName"].ToString() ?? "");
-                }
+            companies.Add(
+    reader["BUName"]?.ToString() ?? ""
+);
+        }
             }
 
             // =========================
@@ -809,7 +824,12 @@ VALUES
         SELECT * 
         FROM Risk_Status_History
         WHERE RiskId=@id
-        ORDER BY UpdatedDate DESC", conn);
+        ORDER BY
+        CASE
+            WHEN ApprovalStatus IN ('Approved','Rejected')
+            THEN ApprovedDate
+            ELSE UpdatedDate
+        END DESC", conn);
 
             cmd.Parameters.AddWithValue("@id", id);
 
@@ -1209,6 +1229,101 @@ VALUES
 
             return RedirectToAction("Index");
         }
+
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetUsersByCompany(string company)
+        {
+            List<string> owners = new();
+
+            List<string> champions = new();
+
+            using var conn =
+                new MySqlConnection(_connString);
+
+            await conn.OpenAsync();
+
+            // =========================
+            // OWNERS
+            // =========================
+
+            var ownerCmd = new MySqlCommand(@"
+
+SELECT DISTINCT um.FullName
+
+FROM UserPermission up
+
+INNER JOIN User_Master um
+    ON up.UserId = um.UserId
+
+INNER JOIN BU_Master b
+    ON up.BUId = b.BUId
+
+WHERE up.Role = 'O'
+AND b.BUName = @Company
+AND um.Status = 'Active'
+
+", conn);
+
+            ownerCmd.Parameters.AddWithValue(
+                "@Company",
+                company);
+
+            using (var reader =
+                await ownerCmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    owners.Add(
+                        reader["FullName"]?.ToString() ?? "");
+                }
+            }
+
+            // =========================
+            // CHAMPIONS
+            // =========================
+
+            var championCmd = new MySqlCommand(@"
+
+SELECT DISTINCT um.FullName
+
+FROM UserPermission up
+
+INNER JOIN User_Master um
+    ON up.UserId = um.UserId
+
+INNER JOIN BU_Master b
+    ON up.BUId = b.BUId
+
+WHERE up.Role = 'C'
+AND b.BUName = @Company
+AND um.Status = 'Active'
+
+", conn);
+
+            championCmd.Parameters.AddWithValue(
+                "@Company",
+                company);
+
+            using (var reader =
+                await championCmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    champions.Add(
+                        reader["FullName"]?.ToString() ?? "");
+                }
+            }
+
+            return Json(new
+            {
+                owners,
+                champions
+            });
+        }
+
+
 
         // ===================== COMMON METHOD =====================
         private async Task<RiskEntryModel> GetRiskById(int id)

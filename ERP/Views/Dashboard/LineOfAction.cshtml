@@ -1,0 +1,165 @@
+﻿@model ERP.Models.LineOfActionViewModel
+
+@{
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2>Line Of Action Detail</h2>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Back To Dashboard
+        </a>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <form method="get">
+
+        <div class="row mb-4">
+
+            <div class="col-md-3">
+
+                <label>Financial Year</label>
+
+                <select name="financialYear"
+                        class="form-select">
+
+                    <option value="">All</option>
+
+                    @foreach (var fy in Model.FinancialYears)
+                    {
+                        <option value="@fy">
+                            @fy
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <label>Business Unit</label>
+
+                <select name="businessUnit"
+                        class="form-select">
+
+                    <option value="">All</option>
+
+                    @foreach (var bu in Model.BusinessUnits)
+                    {
+                        <option value="@bu">
+                            @bu
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+
+                <button type="submit"
+                        class="btn btn-success w-100">
+                    Apply
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="row">
+
+        <!-- Risk Levels -->
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm p-3">
+
+                <h4 class="mb-3">Risk Levels</h4>
+
+                <table class="table table-bordered">
+
+                    <thead>
+                        <tr>
+                            <th>Risk Level</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.RiskLevels)
+                        {
+                            <tr>
+                                <td>@item.Key</td>
+                                <td>@item.Value</td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Status Counts -->
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm p-3">
+
+                <h4 class="mb-3">Status Summary</h4>
+
+                <table class="table table-bordered">
+
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Overdue</td>
+                            <td>@Model.OverdueCount</td>
+                        </tr>
+
+                        <tr>
+                            <td>Not Started</td>
+                            <td>@Model.NotStartedCount</td>
+                        </tr>
+
+                        <tr>
+                            <td>In Progress</td>
+                            <td>@Model.InProgressCount</td>
+                        </tr>
+
+                        <tr>
+                            <td>Completed</td>
+                            <td>@Model.CompletedCount</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

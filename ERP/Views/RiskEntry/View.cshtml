@@ -661,11 +661,19 @@
                                         @badgeText
                                     </div>
 
+                                    @{
+                                        var displayDate =
+                                        (item.ApprovalStatus == "Approved" ||
+                                        item.ApprovalStatus == "Rejected")
+                                        ? item.ApprovedDate
+                                        : item.UpdatedDate;
+                                    }
+
                                     <div class="timeline-date">
-                                        @(item.UpdatedDate?.ToString("dd MMM yyyy"))
+                                        @displayDate?.ToString("dd MMM yyyy")
                                         <br />
                                         <span class="timeline-time">
-                                            @(item.UpdatedDate?.ToString("hh:mm tt"))
+                                            @displayDate?.ToString("hh:mm tt")
                                         </span>
                                     </div>
 
@@ -685,7 +693,10 @@
                             {
                                 <div class="approved-by">
 
-                                    Approved By :
+                                    @(item.ApprovalStatus == "Rejected"
+                                                            ? "Rejected By :"
+                                                            : "Approved By :")
+
                                     @item.ApprovedBy
 
                                 </div>

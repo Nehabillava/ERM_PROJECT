@@ -360,62 +360,250 @@
     </table>
 </div>
 
+<!-- PAGINATION -->
+<div class="pagination-container">
+
+    <button id="prevBtn" class="page-btn">
+        Prev
+    </button>
+
+    <div id="pageNumbers"></div>
+
+    <button id="nextBtn" class="page-btn">
+        Next
+    </button>
+
+</div>
+
+<style>
+
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    #pageNumbers {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-btn,
+    .page-number {
+        border: none;
+        background: white;
+        padding: 8px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        font-size: 13px;
+        transition: 0.2s;
+    }
+
+        .page-number.active {
+            background: #111827;
+            color: white;
+        }
+
+        .page-btn:hover,
+        .page-number:hover {
+            transform: translateY(-1px);
+        }
+
+</style>
+
 <script>
+
     function toggleMenu(btn) {
+
         let dropdown = btn.nextElementSibling;
 
-        document.querySelectorAll(".dropdown").forEach(d => {
-            if (d !== dropdown) d.style.display = "none";
+        document.querySelectorAll(".dropdown")
+            .forEach(d => {
+
+            if (d !== dropdown)
+                d.style.display = "none";
         });
 
         dropdown.style.display =
-            dropdown.style.display === "block" ? "none" : "block";
+            dropdown.style.display === "block"
+            ? "none"
+            : "block";
     }
 
     window.onclick = function(e) {
+
         if (!e.target.matches('.action-btn')) {
-            document.querySelectorAll(".dropdown").forEach(d => {
+
+            document.querySelectorAll(".dropdown")
+                .forEach(d => {
+
                 d.style.display = "none";
             });
         }
     }
 
-    /* FILTER + SEARCH */
+    // =========================
+    // FILTER + SEARCH + PAGINATION
+    // =========================
+
+    const rowsPerPage = 10;
+
+    let currentPage = 1;
+
+    let filteredRows = [];
+
     document.querySelectorAll(
-    "#companyFilter, #deptFilter, #functionFilter, #statusFilter, #searchBox"
+        "#companyFilter, #deptFilter, #functionFilter, #statusFilter, #searchBox"
     )
-    .forEach(el => el.addEventListener("input", applyFilters));
+    .forEach(el =>
+        el.addEventListener("input", applyFilters));
 
     function applyFilters() {
 
         let search =
-            document.getElementById("searchBox").value.toLowerCase();
+            document.getElementById("searchBox")
+            .value.toLowerCase();
 
         let company =
-            document.getElementById("companyFilter").value.toLowerCase();
+            document.getElementById("companyFilter")
+            .value.toLowerCase();
 
         let dept =
-            document.getElementById("deptFilter").value.toLowerCase();
+            document.getElementById("deptFilter")
+            .value.toLowerCase();
 
         let func =
-            document.getElementById("functionFilter").value.toLowerCase();
+            document.getElementById("functionFilter")
+            .value.toLowerCase();
 
         let status =
-            document.getElementById("statusFilter").value.toLowerCase();
+            document.getElementById("statusFilter")
+            .value.toLowerCase();
 
-        document.querySelectorAll("#riskTable tbody tr")
-            .forEach(row => {
+        let allRows =
+            Array.from(
+                document.querySelectorAll("#riskTable tbody tr")
+            );
 
-            let text = row.innerText.toLowerCase();
+        filteredRows = allRows.filter(row => {
 
-            let show =
+            let text =
+                row.innerText.toLowerCase();
+
+            return (
                 text.includes(search) &&
                 (company === "" || text.includes(company)) &&
                 (dept === "" || text.includes(dept)) &&
                 (func === "" || text.includes(func)) &&
-                (status === "" || text.includes(status));
-
-            row.style.display = show ? "" : "none";
+                (status === "" || text.includes(status))
+            );
         });
+
+        currentPage = 1;
+
+        renderTable();
     }
+
+    function renderTable() {
+
+        let allRows =
+            document.querySelectorAll("#riskTable tbody tr");
+
+        allRows.forEach(r => r.style.display = "none");
+
+        let start =
+            (currentPage - 1) * rowsPerPage;
+
+        let end =
+            start + rowsPerPage;
+
+        let paginatedRows =
+            filteredRows.slice(start, end);
+
+        paginatedRows.forEach(r => {
+            r.style.display = "";
+        });
+
+        renderPagination();
+    }
+
+    function renderPagination() {
+
+        let totalPages =
+            Math.ceil(filteredRows.length / rowsPerPage);
+
+        let pageNumbers =
+            document.getElementById("pageNumbers");
+
+        pageNumbers.innerHTML = "";
+
+        for(let i = 1; i <= totalPages; i++) {
+
+            let btn =
+                document.createElement("button");
+
+            btn.innerText = i;
+
+            btn.className = "page-number";
+
+            if(i === currentPage) {
+                btn.classList.add("active");
+            }
+
+            btn.addEventListener("click", () => {
+
+                currentPage = i;
+
+                renderTable();
+            });
+
+            pageNumbers.appendChild(btn);
+        }
+
+        document.getElementById("prevBtn").disabled =
+            currentPage === 1;
+
+        document.getElementById("nextBtn").disabled =
+            currentPage === totalPages
+            || totalPages === 0;
+    }
+
+    document.getElementById("prevBtn")
+        .addEventListener("click", () => {
+
+        if(currentPage > 1){
+
+            currentPage--;
+
+            renderTable();
+        }
+    });
+
+    document.getElementById("nextBtn")
+        .addEventListener("click", () => {
+
+        let totalPages =
+            Math.ceil(filteredRows.length / rowsPerPage);
+
+        if(currentPage < totalPages){
+
+            currentPage++;
+            h
+            renderTable();
+        }
+    });
+
+    // INITIAL LOAD
+
+    filteredRows =
+        Array.from(
+            document.querySelectorAll("#riskTable tbody tr")
+        );
+
+    renderTable();
+
 </script>

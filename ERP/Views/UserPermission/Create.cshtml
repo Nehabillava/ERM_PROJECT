@@ -1,0 +1,226 @@
+﻿
+@model ERP.Models.UserPermissionModel
+
+<div class="create-page">
+
+    <div class="create-card">
+
+        <div class="card-header">
+
+            <h2>Add Permission</h2>
+
+
+        </div>
+
+        <form method="post"
+              action="/UserPermission/Save">
+
+            <div class="form-group">
+
+                <label>Select User</label>
+
+                <div class="select-wrapper">
+
+                    <select name="userId" required>
+
+                        <option value="">
+                            Select User
+                        </option>
+
+                        @foreach (var user in ViewBag.Users)
+                        {
+                            <option value="@user.UserId">
+
+                                @user.FullName
+                                (@user.Username)
+
+                            </option>
+                        }
+
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down"></i>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Select Business Unit</label>
+
+                <div class="select-wrapper">
+
+                    <select name="buId" required>
+
+                        <option value="">
+                            Select Business Unit
+                        </option>
+
+                        @foreach (var bu in ViewBag.BusinessUnits)
+                        {
+                            <option value="@bu.BUId">
+
+                                @bu.BUName
+
+                            </option>
+                        }
+
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down"></i>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Select Role</label>
+
+                <div class="select-wrapper">
+
+                    <select name="role" required>
+
+                        <option value="">
+                            Select Role
+                        </option>
+
+                        <option value="C">
+                            Risk Champion
+                        </option>
+
+                        <option value="O">
+                            Risk Owner
+                        </option>
+
+                        <option value="N">
+                            Risk Officer
+                        </option>
+
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down"></i>
+
+                </div>
+
+            </div>
+
+            <div class="button-group">
+
+                <button type="submit"
+                        class="save-btn">
+
+                    Save Permission
+
+                </button>
+
+                <a href="/UserPermission"
+                   class="cancel-btn">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+
+    .create-page {
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+    }
+
+    .create-card {
+        width: 520px;
+        background: white;
+        border-radius: 22px;
+        padding: 36px;
+        box-shadow: 0 8px 30px rgba(0,0,0,.06);
+    }
+
+    .card-header {
+        margin-bottom: 28px;
+    }
+
+        .card-header h2 {
+            margin-bottom: 8px;
+        }
+
+        .card-header p {
+            color: #64748b;
+        }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #dbe2ea;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: white;
+        }
+
+            .form-group select:focus {
+                border-color: #2563eb;
+            }
+
+    .select-wrapper {
+        position: relative;
+    }
+
+        .select-wrapper i {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #64748b;
+        }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .save-btn {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .cancel-btn {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 13px 22px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+</style>
+

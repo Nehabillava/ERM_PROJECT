@@ -1,0 +1,211 @@
+﻿@model ERP.Models.UserMasterModel
+
+<div class="create-page">
+
+    <div class="create-card">
+
+        <div class="card-header">
+
+            <h2>Edit User</h2>
+
+        </div>
+
+        <form method="post"
+              action="/UserMaster/Update">
+
+            <input type="hidden"
+                   name="UserId"
+                   value="@Model.UserId" />
+
+            <div class="form-group">
+
+                <label>Username</label>
+
+                <input type="text"
+                       value="@Model.Username"
+                       disabled />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Full Name</label>
+
+                <input type="text"
+                       name="FullName"
+                       value="@Model.FullName"
+                       required />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Email</label>
+
+                <input type="email"
+                       name="Email"
+                       value="@Model.Email"
+                       required />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Mobile</label>
+
+                <input type="text"
+                       name="Mobile"
+                       value="@Model.Mobile"
+                       required />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Status</label>
+
+                <div class="select-wrapper">
+
+                    <select name="Status">
+
+                        <option value="Active"
+                                selected="@(Model.Status == "Active")">
+
+                            Active
+
+                        </option>
+
+                        <option value="Inactive"
+                                selected="@(Model.Status == "Inactive")">
+
+                            Inactive
+
+                        </option>
+
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down"></i>
+
+                </div>
+
+            </div>
+
+            <div class="button-group">
+
+                <button type="submit"
+                        class="save-btn">
+
+                    Update User
+
+                </button>
+
+                <a href="/UserMaster/Index"
+                   class="cancel-btn">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+
+    .create-page {
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+    }
+
+    .create-card {
+        width: 520px;
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 28px rgba(0,0,0,.06);
+    }
+
+    .card-header {
+        margin-bottom: 28px;
+    }
+
+        .card-header h2 {
+            margin-bottom: 8px;
+        }
+
+        .card-header p {
+            color: #64748b;
+        }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #dbe2ea;
+            outline: none;
+            font-size: 14px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: white;
+        }
+
+            .form-group input:focus,
+            .form-group select:focus {
+                border-color: #2563eb;
+            }
+
+    .select-wrapper {
+        position: relative;
+    }
+
+        .select-wrapper i {
+            position: absolute;
+            right: 16px;
+            top: 18px;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .save-btn {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .cancel-btn {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 13px 22px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+</style>
