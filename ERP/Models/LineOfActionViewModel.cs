@@ -22,5 +22,7 @@
         public int NotStartedCount { get; set; }
         public int InProgressCount { get; set; }
         public int CompletedCount { get; set; }
+
+        public List<LineOfActionItem> ActionItems { get; set; } = new();
     }
 }

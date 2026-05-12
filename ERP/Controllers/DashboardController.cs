@@ -13,9 +13,9 @@ namespace ERP.Controllers
             _configuration = configuration;
         }
 
-        // ==============================
+        // =========================================
         // DASHBOARD PAGE
-        // ==============================
+        // =========================================
 
         public IActionResult Index(string financialYear, string businessUnit)
         {
@@ -31,27 +31,32 @@ namespace ERP.Controllers
             model.FinancialYear = financialYear;
             model.BusinessUnit = businessUnit;
 
-            string connectionString = _configuration.GetConnectionString("DefaultConnection");
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
 
-            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            using (MySqlConnection conn =
+                new MySqlConnection(connectionString))
             {
                 conn.Open();
 
-                // =========================
-                // Dropdowns
-                // =========================
+                // =========================================
+                // DROPDOWNS
+                // =========================================
 
                 string fyQuery = @"
                     SELECT DISTINCT FinancialYear
                     FROM risk_master
                     ORDER BY FinancialYear DESC";
 
-                using (MySqlCommand cmd = new MySqlCommand(fyQuery, conn))
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd =
+                    new MySqlCommand(fyQuery, conn))
+                using (MySqlDataReader reader =
+                    cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        model.FinancialYears.Add(reader["FinancialYear"].ToString());
+                        model.FinancialYears.Add(
+                            reader["FinancialYear"].ToString());
                     }
                 }
 
@@ -60,204 +65,117 @@ namespace ERP.Controllers
                     FROM risk_master
                     ORDER BY Company";
 
-                using (MySqlCommand cmd = new MySqlCommand(buQuery, conn))
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd =
+                    new MySqlCommand(buQuery, conn))
+                using (MySqlDataReader reader =
+                    cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        model.BusinessUnits.Add(reader["Company"].ToString());
+                        model.BusinessUnits.Add(
+                            reader["Company"].ToString());
                     }
                 }
 
-                // =========================
-                // Filters
-                // =========================
+                // =========================================
+                // FILTERS
+                // =========================================
 
                 string whereClause = " WHERE 1=1 ";
 
                 if (!string.IsNullOrEmpty(financialYear))
                 {
-                    whereClause += " AND FinancialYear = @FinancialYear ";
+                    whereClause +=
+                        " AND FinancialYear = @FinancialYear ";
                 }
 
                 if (!string.IsNullOrEmpty(businessUnit))
                 {
-                    whereClause += " AND Company = @BusinessUnit ";
+                    whereClause +=
+                        " AND Company = @BusinessUnit ";
                 }
 
-                // =========================
-                // Total Risks
-                // =========================
+                // =========================================
+                // TOTAL RISKS
+                // =========================================
 
                 string totalQuery = $@"
                     SELECT COUNT(*)
                     FROM risk_master
                     {whereClause}";
 
-                using (MySqlCommand cmd = new MySqlCommand(totalQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(totalQuery, conn))
                 {
                     if (!string.IsNullOrEmpty(financialYear))
                     {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
                     }
 
                     if (!string.IsNullOrEmpty(businessUnit))
                     {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
                     }
 
-                    model.TotalRisks = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.TotalRisks =
+                        Convert.ToInt32(cmd.ExecuteScalar());
                 }
 
-                // =========================
-                // Risks By Business Unit
-                // =========================
-
-                string query1 = $@"
-                    SELECT Company, COUNT(*) Total
-                    FROM risk_master
-                    {whereClause}
-                    GROUP BY Company";
-
-                using (MySqlCommand cmd = new MySqlCommand(query1, conn))
-                {
-                    if (!string.IsNullOrEmpty(financialYear))
-                    {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
-                    }
-
-                    if (!string.IsNullOrEmpty(businessUnit))
-                    {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
-                    }
-
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            model.RisksByBusinessUnit.Add(
-                                reader["Company"].ToString(),
-                                Convert.ToInt32(reader["Total"])
-                            );
-                        }
-                    }
-                }
-
-                // =========================
-                // Risks By Quarter
-                // =========================
-
-                string query2 = $@"
-                    SELECT 
-                        CONCAT('Q', QUARTER(TargetDate)) AS Quarter,
-                        COUNT(*) AS Total
-                    FROM risk_master
-                    {whereClause}
-                    GROUP BY QUARTER(TargetDate)";
-
-                using (MySqlCommand cmd = new MySqlCommand(query2, conn))
-                {
-                    if (!string.IsNullOrEmpty(financialYear))
-                    {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
-                    }
-
-                    if (!string.IsNullOrEmpty(businessUnit))
-                    {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
-                    }
-
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            model.RisksByQuarter.Add(
-                                reader["Quarter"].ToString(),
-                                Convert.ToInt32(reader["Total"])
-                            );
-                        }
-                    }
-                }
-
-                // =========================
-                // Risks By Function
-                // =========================
-
-                string query3 = $@"
-                    SELECT FunctionName, COUNT(*) Total
-                    FROM risk_master
-                    {whereClause}
-                    GROUP BY FunctionName";
-
-                using (MySqlCommand cmd = new MySqlCommand(query3, conn))
-                {
-                    if (!string.IsNullOrEmpty(financialYear))
-                    {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
-                    }
-
-                    if (!string.IsNullOrEmpty(businessUnit))
-                    {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
-                    }
-
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            model.RisksByFunction.Add(
-                                reader["FunctionName"].ToString(),
-                                Convert.ToInt32(reader["Total"])
-                            );
-                        }
-                    }
-                }
-
-                // =========================
-                // Pending Risks
-                // =========================
+                // =========================================
+                // PENDING RISKS
+                // =========================================
 
                 string pendingQuery = @"
-    SELECT COUNT(*)
-    FROM risk_master
-    WHERE Status = 'Pending'";
+                    SELECT COUNT(*)
+                    FROM risk_master
+                    WHERE Status = 'Pending'";
 
-                using (MySqlCommand cmd = new MySqlCommand(pendingQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(pendingQuery, conn))
                 {
-                    model.PendingApprovals = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.PendingApprovals =
+                        Convert.ToInt32(cmd.ExecuteScalar());
                 }
 
-                // =========================
-                // Approved Risks
-                // =========================
+                // =========================================
+                // APPROVED RISKS
+                // =========================================
 
                 string approvedQuery = @"
                     SELECT COUNT(*)
                     FROM risk_master
                     WHERE Status = 'Approved'";
 
-                using (MySqlCommand cmd = new MySqlCommand(approvedQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(approvedQuery, conn))
                 {
-                    model.ApprovedRisks = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.ApprovedRisks =
+                        Convert.ToInt32(cmd.ExecuteScalar());
                 }
 
-                // =========================
-                // Rejected Risks
-                // =========================
+                // =========================================
+                // REJECTED RISKS
+                // =========================================
 
                 string rejectedQuery = @"
                     SELECT COUNT(*)
                     FROM risk_master
                     WHERE Status = 'Rejected'";
 
-                using (MySqlCommand cmd = new MySqlCommand(rejectedQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(rejectedQuery, conn))
                 {
-                    model.RejectedRisks = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.RejectedRisks =
+                        Convert.ToInt32(cmd.ExecuteScalar());
                 }
 
-                // =========================
-                // Overdue Risks
-                // =========================
+                // =========================================
+                // OVERDUE RISKS
+                // =========================================
 
                 string overdueQuery = $@"
                     SELECT COUNT(*)
@@ -266,19 +184,186 @@ namespace ERP.Controllers
                     AND TargetDate < CURDATE()
                     AND Status = 'In Progress'";
 
-                using (MySqlCommand cmd = new MySqlCommand(overdueQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(overdueQuery, conn))
                 {
                     if (!string.IsNullOrEmpty(financialYear))
                     {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
                     }
 
                     if (!string.IsNullOrEmpty(businessUnit))
                     {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
                     }
 
-                    model.OverdueRisks = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.OverdueRisks =
+                        Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // =========================================
+                // RISKS BY BUSINESS UNIT
+                // =========================================
+
+                string buChartQuery = $@"
+                    SELECT Company,
+                           COUNT(*) AS Total
+                    FROM risk_master
+                    {whereClause}
+                    GROUP BY Company";
+
+                using (MySqlCommand cmd =
+                    new MySqlCommand(buChartQuery, conn))
+                {
+                    if (!string.IsNullOrEmpty(financialYear))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
+                    }
+
+                    if (!string.IsNullOrEmpty(businessUnit))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
+                    }
+
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            model.RisksByBusinessUnit.Add(
+                                reader["Company"].ToString(),
+                                Convert.ToInt32(reader["Total"]));
+                        }
+                    }
+                }
+
+                // =========================================
+                // RISKS BY QUARTER
+                // =========================================
+
+                string quarterQuery = @"
+    SELECT
+        Quarter,
+        COUNT(*) AS Total
+    FROM risk_quarterly_update
+    WHERE
+        (@FinancialYear IS NULL
+        OR FinancialYear = @FinancialYear)
+    GROUP BY Quarter
+    ORDER BY Quarter";
+
+                using (MySqlCommand cmd =
+    new MySqlCommand(quarterQuery, conn))
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@FinancialYear",
+
+                        string.IsNullOrEmpty(financialYear)
+                        ? DBNull.Value
+                        : financialYear);
+
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            model.RisksByQuarter.Add(
+                                reader["Quarter"].ToString(),
+
+                                Convert.ToInt32(
+                                    reader["Total"]));
+                        }
+                    }
+                }
+
+                // =========================================
+                // RISKS BY FUNCTION
+                // =========================================
+
+                string functionQuery = $@"
+                    SELECT FunctionName,
+                           COUNT(*) AS Total
+                    FROM risk_master
+                    {whereClause}
+                    GROUP BY FunctionName";
+
+                using (MySqlCommand cmd =
+                    new MySqlCommand(functionQuery, conn))
+                {
+                    if (!string.IsNullOrEmpty(financialYear))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
+                    }
+
+                    if (!string.IsNullOrEmpty(businessUnit))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
+                    }
+
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            model.RisksByFunction.Add(
+                                reader["FunctionName"].ToString(),
+                                Convert.ToInt32(reader["Total"]));
+                        }
+                    }
+                }
+
+                // =========================================
+                // RECENT ACTIVITIES
+                // =========================================
+
+                string activityQuery = @"
+                    SELECT
+                        RiskId,
+                        Status,
+                        UpdatedBy,
+                        UpdatedDate
+                    FROM risk_status_history
+                    ORDER BY UpdatedDate DESC
+                    LIMIT 5";
+
+                using (MySqlCommand cmd =
+                    new MySqlCommand(activityQuery, conn))
+                using (MySqlDataReader reader =
+                    cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        model.RecentActivities.Add(
+                            new ActivityModel
+                            {
+                                Title =
+                                    reader["Status"]?.ToString(),
+
+                                Description =
+                                    "Risk ID " +
+                                    reader["RiskId"]?.ToString() +
+                                    " updated by " +
+                                    reader["UpdatedBy"]?.ToString(),
+
+                                CreatedAt =
+                                    reader["UpdatedDate"] == DBNull.Value
+                                    ? DateTime.Now
+                                    : Convert.ToDateTime(
+                                        reader["UpdatedDate"])
+                            });
+                    }
                 }
             }
 
@@ -287,44 +372,53 @@ namespace ERP.Controllers
             return View(model);
         }
 
-        // ==============================
+        // =========================================
         // LINE OF ACTION PAGE
-        // ==============================
+        // =========================================
 
-        public IActionResult LineOfAction(string financialYear, string businessUnit)
+        public IActionResult LineOfAction(
+            string financialYear,
+            string businessUnit)
         {
-            var username = HttpContext.Session.GetString("Username");
+            var username =
+                HttpContext.Session.GetString("Username");
 
             if (string.IsNullOrEmpty(username))
             {
                 return RedirectToAction("Index", "Login");
             }
 
-            LineOfActionViewModel model = new LineOfActionViewModel();
+            LineOfActionViewModel model =
+                new LineOfActionViewModel();
 
             model.FinancialYear = financialYear;
             model.BusinessUnit = businessUnit;
 
-            string connectionString = _configuration.GetConnectionString("DefaultConnection");
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
 
-            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            using (MySqlConnection conn =
+                new MySqlConnection(connectionString))
             {
                 conn.Open();
 
-                // =========================
-                // Dropdowns
-                // =========================
+                // =========================================
+                // DROPDOWNS
+                // =========================================
 
                 string fyQuery = @"
                     SELECT DISTINCT FinancialYear
                     FROM risk_master";
 
-                using (MySqlCommand cmd = new MySqlCommand(fyQuery, conn))
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd =
+                    new MySqlCommand(fyQuery, conn))
+                using (MySqlDataReader reader =
+                    cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        model.FinancialYears.Add(reader["FinancialYear"].ToString());
+                        model.FinancialYears.Add(
+                            reader["FinancialYear"].ToString());
                     }
                 }
 
@@ -332,89 +426,116 @@ namespace ERP.Controllers
                     SELECT DISTINCT Company
                     FROM risk_master";
 
-                using (MySqlCommand cmd = new MySqlCommand(buQuery, conn))
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd =
+                    new MySqlCommand(buQuery, conn))
+                using (MySqlDataReader reader =
+                    cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        model.BusinessUnits.Add(reader["Company"].ToString());
+                        model.BusinessUnits.Add(
+                            reader["Company"].ToString());
                     }
                 }
 
+                // =========================================
+                // FILTERS
+                // =========================================
+
                 string whereClause = " WHERE 1=1 ";
+
+
 
                 if (!string.IsNullOrEmpty(financialYear))
                 {
-                    whereClause += " AND FinancialYear = @FinancialYear ";
+                    whereClause +=
+                        " AND FinancialYear = @FinancialYear ";
                 }
 
                 if (!string.IsNullOrEmpty(businessUnit))
                 {
-                    whereClause += " AND Company = @BusinessUnit ";
+                    whereClause +=
+                        " AND Company = @BusinessUnit ";
                 }
 
-                // =========================
-                // Risk Levels
-                // =========================
+                // =========================================
+                // RISK LEVELS
+                // =========================================
 
                 string riskQuery = $@"
-                    SELECT RiskRating, COUNT(*) Total
+                    SELECT RiskRating,
+                           COUNT(*) AS Total
                     FROM risk_master
                     {whereClause}
                     GROUP BY RiskRating";
 
-                using (MySqlCommand cmd = new MySqlCommand(riskQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(riskQuery, conn))
                 {
                     if (!string.IsNullOrEmpty(financialYear))
                     {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
                     }
 
                     if (!string.IsNullOrEmpty(businessUnit))
                     {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
                     }
 
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             model.RiskLevels.Add(
                                 reader["RiskRating"].ToString(),
-                                Convert.ToInt32(reader["Total"])
-                            );
+                                Convert.ToInt32(reader["Total"]));
                         }
                     }
                 }
 
-                // =========================
-                // Status Counts
-                // =========================
+                // =========================================
+                // STATUS COUNTS
+                // =========================================
 
                 string statusQuery = $@"
-                    SELECT Status, COUNT(*) Total
+                    SELECT Status,
+                           COUNT(*) AS Total
                     FROM risk_master
                     {whereClause}
                     GROUP BY Status";
 
-                using (MySqlCommand cmd = new MySqlCommand(statusQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(statusQuery, conn))
                 {
                     if (!string.IsNullOrEmpty(financialYear))
                     {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
                     }
 
                     if (!string.IsNullOrEmpty(businessUnit))
                     {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
                     }
 
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            string status = reader["Status"].ToString();
-                            int count = Convert.ToInt32(reader["Total"]);
+                            string status =
+                                reader["Status"].ToString();
+
+                            int count =
+                                Convert.ToInt32(reader["Total"]);
 
                             switch (status)
                             {
@@ -434,9 +555,9 @@ namespace ERP.Controllers
                     }
                 }
 
-                // =========================
-                // Overdue
-                // =========================
+                // =========================================
+                // OVERDUE
+                // =========================================
 
                 string overdueQuery = $@"
                     SELECT COUNT(*)
@@ -445,19 +566,93 @@ namespace ERP.Controllers
                     AND TargetDate < CURDATE()
                     AND Status = 'In Progress'";
 
-                using (MySqlCommand cmd = new MySqlCommand(overdueQuery, conn))
+                using (MySqlCommand cmd =
+                    new MySqlCommand(overdueQuery, conn))
                 {
                     if (!string.IsNullOrEmpty(financialYear))
                     {
-                        cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
                     }
 
                     if (!string.IsNullOrEmpty(businessUnit))
                     {
-                        cmd.Parameters.AddWithValue("@BusinessUnit", businessUnit);
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
                     }
 
-                    model.OverdueCount = Convert.ToInt32(cmd.ExecuteScalar());
+                    model.OverdueCount =
+                        Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                // =========================================
+                // ACTION MONITORING
+                // =========================================
+
+                string actionQuery = $@"
+    SELECT
+        RiskId,
+        RiskDescription,
+        LineOfAction,
+        RiskOwner,
+        TargetDate,
+        Status
+    FROM risk_master
+    {whereClause}
+    ORDER BY TargetDate ASC
+    LIMIT 10";
+
+                using (MySqlCommand cmd =
+                    new MySqlCommand(actionQuery, conn))
+                {
+                    if (!string.IsNullOrEmpty(financialYear))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@FinancialYear",
+                            financialYear);
+                    }
+
+                    if (!string.IsNullOrEmpty(businessUnit))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@BusinessUnit",
+                            businessUnit);
+                    }
+
+                    using (MySqlDataReader reader =
+                        cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            model.ActionItems.Add(
+                                new LineOfActionItem
+                                {
+                                    RiskId =
+                                        Convert.ToInt32(
+                                            reader["RiskId"]),
+
+                                    RiskDescription =
+                                        reader["RiskDescription"]?.ToString(),
+
+                                    LineOfAction = 
+                                        reader["LineOfAction"]?.ToString(),
+
+                                    RiskOwner =
+                                        reader["RiskOwner"]?.ToString(),
+
+                                    Status =
+                                        reader["Status"]?.ToString(),
+
+                                    TargetDate =
+                                        reader["TargetDate"] == DBNull.Value
+                                        ? null
+                                        : Convert.ToDateTime(
+                                            reader["TargetDate"])
+                                });
+                        }
+                    }
                 }
             }
 

@@ -4,108 +4,321 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="modern-dashboard">
 
-        <h2>Line Of Action Detail</h2>
+    <!-- HERO HEADER -->
 
-        <a asp-action="Index"
-           class="btn btn-secondary">
-            Back To Dashboard
-        </a>
+    <div class="hero-header">
 
-    </div>
+        <div class="hero-left">
 
-    <!-- FILTERS -->
+            <div class="hero-text">
 
-    <form method="get">
+                <h1>
+                    Line Of Action Dashboard
+                </h1>
 
-        <div class="row mb-4">
-
-            <div class="col-md-3">
-
-                <label>Financial Year</label>
-
-                <select name="financialYear"
-                        class="form-select">
-
-                    <option value="">All</option>
-
-                    @foreach (var fy in Model.FinancialYears)
-                    {
-                        <option value="@fy">
-                            @fy
-                        </option>
-                    }
-
-                </select>
+                <p>
+                    Monitor risk action status and execution tracking
+                </p>
 
             </div>
 
-            <div class="col-md-3">
+            <!-- NAVIGATION -->
 
-                <label>Business Unit</label>
+            <div class="top-nav-tabs">
 
-                <select name="businessUnit"
-                        class="form-select">
+                <a href="@Url.Action("Index", "Dashboard")"
+                   class="nav-tab">
 
-                    <option value="">All</option>
+                    <i class="fas fa-chart-line"></i>
 
-                    @foreach (var bu in Model.BusinessUnits)
-                    {
-                        <option value="@bu">
-                            @bu
-                        </option>
-                    }
+                    Dashboard
 
-                </select>
+                </a>
 
-            </div>
+                <a href="@Url.Action("LineOfAction", "Dashboard")"
+                   class="nav-tab active-tab">
 
-            <div class="col-md-2 d-flex align-items-end">
+                    <i class="fas fa-list-check"></i>
 
-                <button type="submit"
-                        class="btn btn-success w-100">
-                    Apply
-                </button>
+                    Line Of Action
+
+                </a>
 
             </div>
 
         </div>
 
-    </form>
+        <!-- FILTERS -->
 
-    <div class="row">
+        <div class="filter-panel">
 
-        <!-- Risk Levels -->
+            <form method="get"
+                  class="dashboard-filters">
 
-        <div class="col-md-6">
+                <div class="filter-group">
 
-            <div class="card shadow-sm p-3">
+                    <label>
+                        Financial Year
+                    </label>
 
-                <h4 class="mb-3">Risk Levels</h4>
+                    <select name="financialYear"
+                            class="form-select custom-select">
 
-                <table class="table table-bordered">
+                        <option value="">
+                            Select FY
+                        </option>
 
-                    <thead>
-                        <tr>
-                            <th>Risk Level</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @foreach (var item in Model.RiskLevels)
+                        @foreach (var fy in Model.FinancialYears)
                         {
-                            <tr>
-                                <td>@item.Key</td>
-                                <td>@item.Value</td>
-                            </tr>
+                            <option value="@fy"
+                                    selected="@(Model.FinancialYear == fy)">
+                                @fy
+                            </option>
                         }
 
-                    </tbody>
+                    </select>
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label>
+                        Business Unit
+                    </label>
+
+                    <select name="businessUnit"
+                            class="form-select custom-select">
+
+                        <option value="">
+                            Select BU
+                        </option>
+
+                        @foreach (var bu in Model.BusinessUnits)
+                        {
+                            <option value="@bu"
+                                    selected="@(Model.BusinessUnit == bu)">
+                                @bu
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="filter-buttons">
+
+                    <button type="submit"
+                            class="apply-btn">
+
+                        <i class="fas fa-filter"></i>
+
+                        Apply
+
+                    </button>
+
+                    <a asp-action="LineOfAction"
+                       class="reset-btn">
+
+                        <i class="fas fa-rotate-left"></i>
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- KPI SECTION -->
+
+    <div class="kpi-section">
+
+        <!-- OVERDUE -->
+
+        <div class="kpi-card lavender">
+
+            <div class="kpi-icon purple-icon">
+
+                <i class="fas fa-triangle-exclamation"></i>
+
+            </div>
+
+            <div class="kpi-content">
+
+                <h3>@Model.OverdueCount</h3>
+
+                <p>Overdue Actions</p>
+
+            </div>
+
+        </div>
+
+        <!-- NOT STARTED -->
+
+        <div class="kpi-card sky">
+
+            <div class="kpi-icon blue-icon">
+
+                <i class="fas fa-clock"></i>
+
+            </div>
+
+            <div class="kpi-content">
+
+                <h3>@Model.NotStartedCount</h3>
+
+                <p>Not Started</p>
+
+            </div>
+
+        </div>
+
+        <!-- IN PROGRESS -->
+
+        <div class="kpi-card mint">
+
+            <div class="kpi-icon green-icon">
+
+                <i class="fas fa-spinner"></i>
+
+            </div>
+
+            <div class="kpi-content">
+
+                <h3>@Model.InProgressCount</h3>
+
+                <p>In Progress</p>
+
+            </div>
+
+        </div>
+
+        <!-- COMPLETED -->
+
+        <div class="kpi-card rose">
+
+            <div class="kpi-icon red-icon">
+
+                <i class="fas fa-circle-check"></i>
+
+            </div>
+
+            <div class="kpi-content">
+
+                <h3>@Model.CompletedCount</h3>
+
+                <p>Completed</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="analytics-layout">
+
+        <!-- RISK LEVEL SUMMARY -->
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <h5>
+                    Risk Level Summary
+                </h5>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table modern-table monitoring-table center-column">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Risk Level</th>
+                            <th>Total Risks</th>
+
+                        </tr>
+
+                    </thead>
+
+                   
+                        @{
+                            int high = 0;
+                            int medium = 0;
+                            int low = 0;
+
+                            foreach (var item in Model.RiskLevels)
+                            {
+                            var risk = item.Key?.ToLower() ?? "";
+
+                                if (risk.Contains("high"))
+                                {
+                                    high += item.Value;
+                                }
+                                else if (risk.Contains("medium"))
+                                {
+                                    medium += item.Value;
+                                }
+                                else if (risk.Contains("low"))
+                                {
+                                    low += item.Value;
+                                }
+                            }
+                        }
+                        
+                    <tbody>
+
+    <tr>
+
+        <td>High</td>
+
+        <td>
+            <span class="badge-count">
+                @high
+            </span>
+        </td>
+
+    </tr>
+
+    <tr>
+
+        <td>Medium</td>
+
+        <td>
+            <span class="badge-count">
+                @medium
+            </span>
+        </td>
+
+    </tr>
+
+    <tr>
+
+        <td>Low</td>
+
+        <td>
+            <span class="badge-count">
+                @low
+            </span>
+        </td>
+
+    </tr>
+
+</tbody>
 
                 </table>
 
@@ -113,44 +326,125 @@
 
         </div>
 
-        <!-- Status Counts -->
+        <!-- ACTION MONITORING -->
 
-        <div class="col-md-6">
+        <div class="dashboard-card">
 
-            <div class="card shadow-sm p-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
 
-                <h4 class="mb-3">Status Summary</h4>
+                <h5>
+                    Action Monitoring
+                </h5>
 
-                <table class="table table-bordered">
+                <span class="table-info">
+                    Latest Line Of Actions
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table modern-table action-monitoring-table">
 
                     <thead>
+
                         <tr>
-                            <th>Status</th>
-                            <th>Total</th>
+
+                            <th class="col-riskid">
+                                Risk ID
+                            </th>
+
+                            <th class="col-action">
+                                Action Item
+                            </th>
+
+                            <th class="col-owner">
+                                Owner
+                            </th>
+
+                            <th class="col-date">
+                                Target Date
+                            </th>
+
+                            <th class="col-status">
+                                Status
+                            </th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
 
-                        <tr>
-                            <td>Overdue</td>
-                            <td>@Model.OverdueCount</td>
-                        </tr>
+                        <!-- SAMPLE STATIC DATA -->
+                        @if (Model.ActionItems.Any())
+                        {
+                            @foreach (var item in Model.ActionItems)
+                            {
+                                <tr>
 
-                        <tr>
-                            <td>Not Started</td>
-                            <td>@Model.NotStartedCount</td>
-                        </tr>
+                                    <td>
+                                        RSK@(item.RiskId)
+                                    </td>
 
-                        <tr>
-                            <td>In Progress</td>
-                            <td>@Model.InProgressCount</td>
-                        </tr>
+                                    <td class="action-column">
+                                        @item.LineOfAction
+                                    </td>
 
-                        <tr>
-                            <td>Completed</td>
-                            <td>@Model.CompletedCount</td>
-                        </tr>
+                                    <td>
+                                        @item.RiskOwner
+                                    </td>
+
+                                    <td>
+                                        @(item.TargetDate?.ToString("dd-MMM-yyyy"))
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.TargetDate < DateTime.Today &&
+                                                                        item.Status == "In Progress")
+                                        {
+                                            <span class="status-badge overdue-badge">
+                                                Overdue
+                                            </span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="status-badge completed-badge">
+                                                @item.Status
+                                            </span>
+                                        }
+                                        else if (item.Status == "In Progress")
+                                        {
+                                            <span class="status-badge progress-badge">
+                                                @item.Status
+                                            </span>
+                                        }
+                                        else if (item.Status == "Not Started")
+                                        {
+                                            <span class="status-badge pending-badge">
+                                                @item.Status
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="5"
+                                    class="text-center text-muted">
+
+                                    No action items available
+
+                                </td>
+
+                            </tr>
+                        }
 
                     </tbody>
 
@@ -163,3 +457,432 @@
     </div>
 
 </div>
+
+<style>
+
+    body {
+        background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
+    }
+
+    .modern-dashboard {
+        padding: 24px;
+    }
+
+    .hero-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 32px;
+        border-radius: 30px;
+        margin-bottom: 30px;
+        background: linear-gradient( 135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.62) );
+        backdrop-filter: blur(18px);
+        box-shadow: 0 15px 40px rgba(15,23,42,0.06);
+    }
+
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .hero-text h1 {
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        color: #0F172A;
+    }
+
+    .hero-text p {
+        color: #64748B;
+        margin: 0;
+    }
+
+    .top-nav-tabs {
+        display: flex;
+        gap: 14px;
+    }
+
+    .nav-tab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-weight: 600;
+        background: white;
+        color: #64748B;
+        border: 1px solid #E2E8F0;
+        transition: all 0.3s ease;
+    }
+
+        .nav-tab:hover {
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+        }
+
+    .active-tab {
+        background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+        color: white !important;
+        border: none;
+    }
+
+    .filter-panel {
+        background: rgba(255,255,255,0.65);
+        padding: 22px;
+        border-radius: 24px;
+        min-width: 430px;
+    }
+
+    .dashboard-filters {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+    .custom-select {
+        height: 48px;
+        border-radius: 14px;
+        border: 1px solid #E2E8F0;
+        padding: 0 16px;
+        font-weight: 600;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .apply-btn,
+    .reset-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 46px;
+        padding: 0 22px;
+        border-radius: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .apply-btn {
+        background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+        color: white;
+        border: none;
+    }
+
+    .reset-btn {
+        background: linear-gradient(135deg, #FFE4E6, #FECDD3);
+        color: #DC2626;
+    }
+
+    .kpi-section {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 22px;
+        margin-bottom: 28px;
+    }
+
+    .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 26px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+        transition: all 0.35s ease;
+        border: 1px solid rgba(255,255,255,0.45);
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-6px);
+        }
+
+    .kpi-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        background: rgba(255,255,255,0.75);
+    }
+
+    .kpi-content h3 {
+        font-size: 36px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        color: #0F172A;
+    }
+
+    .kpi-content p {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .lavender {
+        background: linear-gradient(135deg, #F3E8FF, #E9D5FF);
+    }
+
+    .sky {
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+    }
+
+    .mint {
+        background: linear-gradient(135deg, #DCFCE7, #BBF7D0);
+    }
+
+    .rose {
+        background: linear-gradient(135deg, #FFE4E6, #FECDD3);
+    }
+
+    .purple-icon {
+        color: #7C3AED;
+    }
+
+    .blue-icon {
+        color: #2563EB;
+    }
+
+    .green-icon {
+        color: #16A34A;
+    }
+
+    .red-icon {
+        color: #DC2626;
+    }
+
+    .analytics-layout {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .dashboard-card {
+        background: rgba(255,255,255,0.82);
+        backdrop-filter: blur(18px);
+        border-radius: 24px;
+        padding: 22px;
+        box-shadow: 0 10px 30px rgba(15,23,42,0.06);
+        height: fit-content;
+    }
+
+    .card-header {
+        margin-bottom: 18px;
+    }
+
+        .card-header h5 {
+            font-weight: 700;
+            color: #1E293B;
+            margin: 0;
+        }
+
+    .table-info {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+    .modern-table {
+        margin: 0;
+    }
+
+        .modern-table thead {
+            background: #F8FAFC;
+        }
+
+        .modern-table th {
+            padding: 16px;
+            border: none;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .modern-table td {
+            padding: 16px;
+            vertical-align: middle;
+            border-color: #F1F5F9;
+        }
+
+    .badge-count {
+        min-width: 36px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-weight: 700;
+        background: #EDE9FE;
+        color: #7C3AED;
+    }
+
+    .status-badge {
+        padding: 8px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-block;
+        min-width: 110px;
+        text-align: center;
+    }
+
+    .progress-badge {
+        background: #DBEAFE;
+        color: #2563EB;
+    }
+
+    .completed-badge {
+        background: #DCFCE7;
+        color: #16A34A;
+    }
+
+    .overdue-badge {
+        background: #FEE2E2;
+        color: #DC2626;
+    }
+
+    .monitoring-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .col-riskid {
+        width: 10%;
+    }
+
+    .col-action {
+        width: 46%;
+    }
+
+    .col-owner {
+        width: 16%;
+    }
+
+    .col-date {
+        width: 14%;
+    }
+
+    .col-status {
+        width: 14%;
+    }
+
+    .pending-badge {
+        background: #FEF3C7;
+        color: #D97706;
+    }
+
+    .action-column {
+        line-height: 1.7;
+        word-break: break-word;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        opacity: 1;
+        transition: opacity 0.15s ease-in-out;
+    }
+
+    .center-column {
+        text-align: center;
+    }
+
+        .center-column th,
+        .center-column td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+    /* =========================================
+       TABLE ALIGNMENT
+    ========================================= */
+
+    .monitoring-table th,
+    .monitoring-table td {
+        vertical-align: middle;
+    }
+
+        /* =========================================
+       RISK LEVEL SUMMARY
+    ========================================= */
+
+        /* Risk Level */
+
+        .monitoring-table th:nth-child(1),
+        .monitoring-table td:nth-child(1) {
+            text-align: left;
+        }
+
+        /* Total Risks */
+
+        .monitoring-table th:nth-child(2),
+        .monitoring-table td:nth-child(2) {
+            text-align: center;
+        }
+
+    /* =========================================
+       ACTION MONITORING
+    ========================================= */
+
+    /* Risk ID */
+
+    .action-monitoring-table th:nth-child(1),
+    .action-monitoring-table td:nth-child(1) {
+        text-align: left;
+    }
+
+    /* Action Item */
+
+    .action-monitoring-table th:nth-child(2) {
+        text-align: center;
+    }
+
+    .action-monitoring-table td:nth-child(2) {
+        text-align: left;
+    }
+
+    /* Owner */
+
+    .action-monitoring-table th:nth-child(3),
+    .action-monitoring-table td:nth-child(3) {
+        text-align: left;
+    }
+
+    /* Target Date */
+
+    .action-monitoring-table th:nth-child(4),
+    .action-monitoring-table td:nth-child(4) {
+        text-align: left;
+    }
+
+    /* Status */
+
+    .action-monitoring-table th:nth-child(5),
+    .action-monitoring-table td:nth-child(5) {
+        text-align: center;
+    }
+</style>

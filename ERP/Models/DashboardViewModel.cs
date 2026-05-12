@@ -27,5 +27,11 @@
         public Dictionary<string, int> RisksByBusinessUnit { get; set; } = new();
         public Dictionary<string, int> RisksByQuarter { get; set; } = new();
         public Dictionary<string, int> RisksByFunction { get; set; } = new();
+
+
+        //Activities
+
+        public List<ActivityModel> RecentActivities { get; set; } = new();
+
     }
 }

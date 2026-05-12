@@ -5,70 +5,158 @@
     Layout = "_Layout";
 }
 
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
 <div class="modern-dashboard">
 
-    <!-- HEADER -->
+    <!-- TOP HEADER SECTION -->
 
-    <div class="dashboard-header">
+    <div class="hero-header">
 
-        <div>
+        <div class="hero-left">
 
-            <h2 class="dashboard-title">
-                Enterprise Risk Dashboard
-            </h2>
+            <div class="hero-text">
 
-            <p class="dashboard-subtitle">
-                Risk monitoring and analytics overview
-            </p>
+                <h1>
+                    Enterprise Risk Dashboard
+                </h1>
+
+
+            </div>
+
+            <!-- NAVIGATION -->
+
+            <div class="top-nav-tabs">
+
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="nav-tab active-tab">
+
+                    <i class="fas fa-chart-line"></i>
+
+                    Dashboard
+
+                </a>
+
+                <a asp-controller="Dashboard"
+                   asp-action="LineOfAction"
+                   class="nav-tab">
+
+                    <i class="fas fa-list-check"></i>
+
+                    Line Of Action
+
+                </a>
+
+            </div>
 
         </div>
 
-        <form method="get" class="dashboard-filters">
+        <!-- FILTER SECTION -->
 
-            <select name="financialYear" class="form-select custom-select">
+        <div class="filter-panel">
 
-                <option value="">Financial Year</option>
+            <form method="get"
+                  class="dashboard-filters">
 
-                @foreach (var fy in Model.FinancialYears)
-                {
-                    <option value="@fy">@fy</option>
-                }
+                <div class="filter-group">
 
-            </select>
+                    <label>
+                        Financial Year
+                    </label>
 
-            <select name="businessUnit" class="form-select custom-select">
+                    <select name="financialYear"
+                            class="form-select custom-select">
 
-                <option value="">Business Unit</option>
+                        <option value="">
+                            Select FY
+                        </option>
 
-                @foreach (var bu in Model.BusinessUnits)
-                {
-                    <option value="@bu">@bu</option>
-                }
+                        @foreach (var fy in Model.FinancialYears)
+                        {
+                            <option value="@fy"
+                                    selected="@(Model.FinancialYear == fy)">
+                                @fy
+                            </option>
+                        }
 
-            </select>
+                    </select>
 
-            <button type="submit" class="btn apply-btn">
-                Apply
-            </button>
+                </div>
 
-        </form>
+                <div class="filter-group">
+
+                    <label>
+                        Business Unit
+                    </label>
+
+                    <select name="businessUnit"
+                            class="form-select custom-select">
+
+                        <option value="">
+                            Select BU
+                        </option>
+
+                        @foreach (var bu in Model.BusinessUnits)
+                        {
+                            <option value="@bu"
+                                    selected="@(Model.BusinessUnit == bu)">
+                                @bu
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="filter-buttons">
+
+                    <button type="submit"
+                            class="apply-btn">
+
+                        <i class="fas fa-filter"></i>
+
+                        Apply
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="reset-btn">
+
+                        <i class="fas fa-rotate-left"></i>
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
 
     </div>
 
-    <!-- KPI -->
+    <!-- KPI CARDS -->
 
     <div class="kpi-section">
 
+        <!-- TOTAL RISKS -->
+
         <div class="kpi-card lavender">
 
-            <div class="kpi-icon">
-                📊
+            <div class="kpi-icon purple-icon">
+
+                <i class="fas fa-chart-pie"></i>
+
             </div>
 
-            <div>
+            <div class="kpi-content">
 
                 <h3>@Model.TotalRisks</h3>
 
@@ -78,13 +166,17 @@
 
         </div>
 
+        <!-- PENDING -->
+
         <div class="kpi-card sky">
 
-            <div class="kpi-icon">
-                ⏳
+            <div class="kpi-icon blue-icon">
+
+                <i class="fas fa-hourglass-half"></i>
+
             </div>
 
-            <div>
+            <div class="kpi-content">
 
                 <h3>@Model.PendingApprovals</h3>
 
@@ -94,13 +186,17 @@
 
         </div>
 
+        <!-- APPROVED -->
+
         <div class="kpi-card mint">
 
-            <div class="kpi-icon">
-                ✅
+            <div class="kpi-icon green-icon">
+
+                <i class="fas fa-check-circle"></i>
+
             </div>
 
-            <div>
+            <div class="kpi-content">
 
                 <h3>@Model.ApprovedRisks</h3>
 
@@ -110,13 +206,17 @@
 
         </div>
 
+        <!-- REJECTED -->
+
         <div class="kpi-card rose">
 
-            <div class="kpi-icon">
-                ❌
+            <div class="kpi-icon red-icon">
+
+                <i class="fas fa-times-circle"></i>
+
             </div>
 
-            <div>
+            <div class="kpi-content">
 
                 <h3>@Model.RejectedRisks</h3>
 
@@ -136,25 +236,34 @@
 
         <div class="left-panel">
 
-            <!-- LINE -->
+            <!-- BUSINESS UNIT -->
 
             <div class="dashboard-card">
 
                 <div class="card-header">
 
-                    <h5>Business Unit Risk Trend</h5>
+                    <h5>Risks By Business Unit</h5>
 
                 </div>
 
                 <div class="chart-large">
 
-                    <canvas id="businessChart"></canvas>
+                    @if (Model.RisksByBusinessUnit.Any())
+                    {
+                        <canvas id="businessUnitChart"></canvas>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            No business unit data available
+                        </div>
+                    }
 
                 </div>
 
             </div>
 
-            <!-- BAR -->
+            <!-- FUNCTION -->
 
             <div class="dashboard-card">
 
@@ -166,7 +275,16 @@
 
                 <div class="chart-medium">
 
-                    <canvas id="functionChart"></canvas>
+                    @if (Model.RisksByFunction.Any())
+                    {
+                        <canvas id="functionChart"></canvas>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            No function data available
+                        </div>
+                    }
 
                 </div>
 
@@ -178,7 +296,7 @@
 
         <div class="right-panel">
 
-            <!-- DONUT -->
+            <!-- QUARTER -->
 
             <div class="dashboard-card">
 
@@ -190,59 +308,73 @@
 
                 <div class="chart-small">
 
-                    <canvas id="quarterChart"></canvas>
+                    @if (Model.RisksByQuarter.Any())
+                    {
+                        <canvas id="quarterChart"></canvas>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            No quarterly data available
+                        </div>
+                    }
 
                 </div>
 
             </div>
 
-            <!-- SUMMARY -->
+            <!-- ACTIVITIES -->
 
-            <div class="dashboard-card summary-card">
+            <div class="dashboard-card activity-card">
 
                 <div class="card-header">
 
-                    <h5>Risk Summary</h5>
+                    <h5>Recent Activities</h5>
 
                 </div>
 
-                <div class="summary-list">
+                @if (Model.RecentActivities != null &&
+                                Model.RecentActivities.Any())
+                {
+                    <div class="activity-list">
 
-                    <div class="summary-item">
+                        @foreach (var item in Model.RecentActivities)
+                        {
+                            <div class="activity-item">
 
-                        <span>Total Risks</span>
+                                <div class="activity-dot purple-dot"></div>
 
-                        <strong>@Model.TotalRisks</strong>
+                                <div>
 
-                    </div>
+                                    <strong>@item.Title</strong>
 
-                    <div class="summary-item">
+                                    <p>@item.Description</p>
 
-                        <span>Approved</span>
+                                </div>
 
-                        <strong>@Model.ApprovedRisks</strong>
+                                <span>
+                                    @item.CreatedAt.ToString("dd MMM")
+                                </span>
 
-                    </div>
-
-                    <div class="summary-item">
-
-                        <span>Pending</span>
-
-                        <strong>@Model.PendingApprovals</strong>
-
-                    </div>
-
-                    <div class="summary-item">
-
-                        <span>Rejected</span>
-
-                        <strong>@Model.RejectedRisks</strong>
+                            </div>
+                        }
 
                     </div>
+                }
+                else
+                {
+                    <div class="empty-state">
 
-                </div>
+                        <h6>No Recent Activities</h6>
+
+                        <p>Recent updates will appear here.</p>
+
+                    </div>
+                }
 
             </div>
+
+            
 
         </div>
 
@@ -254,396 +386,615 @@
 
     Chart.register(ChartDataLabels);
 
-    // LINE CHART
+    // BUSINESS CHART
 
-    new Chart(document.getElementById('businessChart'), {
+    const businessCtx =
+        document.getElementById('businessUnitChart');
 
-        type: 'line',
+    if (businessCtx) {
 
-        data: {
+        new Chart(businessCtx, {
 
-            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Keys)),
+            type: 'bar',
 
-            datasets: [{
+            data: {
 
-                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Values)),
+                labels:
+                    @Html.Raw(JsonSerializer.Serialize(
+                        Model.RisksByBusinessUnit.Keys)),
 
-                borderColor: '#8B5CF6',
+                datasets: [{
 
-                backgroundColor: 'rgba(196,181,253,0.25)',
+                    data:
+                        @Html.Raw(JsonSerializer.Serialize(
+                                                        Model.RisksByBusinessUnit.Values)),
 
-                fill: true,
+                    backgroundColor: [
 
-                tension: 0.4,
+                        '#C4B5FD',
+                        '#93C5FD',
+                        '#86EFAC',
+                        '#FDA4AF',
+                        '#FDE68A',
+                        '#A7F3D0',
+                        '#F9A8D4'
+                    ],
 
-                borderWidth: 3,
-
-                pointRadius: 5,
-
-                pointHoverRadius: 7,
-
-                pointBackgroundColor: '#8B5CF6',
-
-                pointBorderColor: '#ffffff',
-
-                pointBorderWidth: 3
-            }]
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-                datalabels: {
-
-                    align: 'top',
-
-                    color: '#7C3AED',
-
-                    font: {
-
-                        weight: 'bold'
-                    }
-                }
+                    borderRadius: 16,
+                    borderSkipped: false,
+                    borderWidth: 2,
+                    hoverBorderWidth: 3,
+                    hoverBackgroundColor: '#8B5CF6'
+                }]
             },
 
-            scales: {
+            options: {
 
-                x: {
+                responsive: true,
+                maintainAspectRatio: false,
 
-                    grid: {
+                animation: {
+
+                    duration: 1200
+                },
+
+                plugins: {
+
+                    legend: {
+
                         display: false
+                    },
+
+                    datalabels: {
+
+                        color: '#475569',
+                        anchor: 'end',
+                        align: 'top',
+
+                        font: {
+
+                            weight: 'bold'
+                        }
                     }
                 },
 
-                y: {
+                scales: {
 
-                    beginAtZero: true,
+                    x: {
 
-                    grid: {
+                        grid: {
 
-                        color: '#E2E8F0'
+                            display: false
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            stepSize: 1
+                        }
                     }
                 }
             }
-        }
-    });
+        });
+    }
 
-    // DONUT
+    // QUARTER CHART
 
-    new Chart(document.getElementById('quarterChart'), {
+    const quarterCtx =
+        document.getElementById('quarterChart');
 
-        type: 'doughnut',
+    if (quarterCtx) {
 
-        data: {
+        new Chart(quarterCtx, {
 
-            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Keys)),
+            type: 'doughnut',
 
-            datasets: [{
+            data: {
 
-                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Values)),
+                labels:
+                    @Html.Raw(JsonSerializer.Serialize(
+                                                Model.RisksByQuarter.Keys)),
 
-                borderWidth: 2,
+                datasets: [{
 
-                backgroundColor: [
+                    data:
+                        @Html.Raw(JsonSerializer.Serialize(
+                                                        Model.RisksByQuarter.Values)),
 
-                    '#C4B5FD',
-                    '#93C5FD',
-                    '#86EFAC',
-                    '#FDA4AF'
-                ]
-            }]
-        },
+                    borderWidth: 2,
+                    hoverBorderWidth: 3,
 
-        options: {
+                    backgroundColor: [
 
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            cutout: '70%',
-
-            plugins: {
-
-                legend: {
-
-                    position: 'bottom'
-                },
-
-                datalabels: {
-
-                    color: '#475569',
-
-                    font: {
-
-                        weight: 'bold'
-                    }
-                }
-            }
-        }
-    });
-
-    // BAR CHART
-
-    new Chart(document.getElementById('functionChart'), {
-
-        type: 'bar',
-
-        data: {
-
-            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Keys)),
-
-            datasets: [{
-
-                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Values)),
-
-                borderWidth: 2,
-
-                borderRadius: 14,
-
-                backgroundColor: [
-
-                    '#C4B5FD',
-                    '#93C5FD',
-                    '#86EFAC',
-                    '#FDA4AF'
-                ]
-            }]
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-                datalabels: {
-
-                    anchor: 'end',
-
-                    align: 'top',
-
-                    color: '#334155',
-
-                    font: {
-
-                        weight: 'bold'
-                    }
-                }
+                        '#C4B5FD',
+                        '#93C5FD',
+                        '#86EFAC',
+                        '#FDA4AF'
+                    ]
+                }]
             },
 
-            scales: {
+            options: {
 
-                x: {
+                responsive: true,
+                maintainAspectRatio: false,
 
-                    grid: {
-                        display: false
-                    }
+                cutout: '80%',
+
+                animation: {
+
+                    duration: 1200
                 },
 
-                y: {
+                plugins: {
 
-                    beginAtZero: true,
+                    legend: {
 
-                    grid: {
+                        position: 'bottom'
+                    },
 
-                        color: '#E2E8F0'
+                    datalabels: {
+
+                        color: '#334155',
+
+                        font: {
+
+                            weight: 'bold'
+                        }
                     }
                 }
             }
-        }
-    });
+        });
+    }
+
+    // FUNCTION CHART
+
+    const functionCtx =
+        document.getElementById('functionChart');
+
+    if (functionCtx) {
+
+        new Chart(functionCtx, {
+
+            type: 'bar',
+
+            data: {
+
+                labels:
+                    @Html.Raw(JsonSerializer.Serialize(
+                                                Model.RisksByFunction.Keys)),
+
+                datasets: [{
+
+                    data:
+                        @Html.Raw(JsonSerializer.Serialize(
+                                                        Model.RisksByFunction.Values)),
+
+                    borderWidth: 2,
+                    hoverBorderWidth: 3,
+
+                    borderRadius: 16,
+                    borderSkipped: false,
+
+                    backgroundColor: [
+
+                        '#C4B5FD',
+                        '#93C5FD',
+                        '#86EFAC',
+                        '#FDA4AF'
+                    ]
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                animation: {
+
+                    duration: 1200
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        display: false
+                    },
+
+                    datalabels: {
+
+                        color: '#334155',
+                        anchor: 'end',
+                        align: 'top',
+
+                        font: {
+
+                            weight: 'bold'
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+
+                        grid: {
+
+                            display: false
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
 
 </script>
 
 <style>
 
     body {
-        background: #F8FAFC;
+        background: linear-gradient( 135deg, #F8FAFC, #EEF2FF );
     }
-
-    /* MAIN */
 
     .modern-dashboard {
-        padding: 22px;
+        padding: 24px;
     }
 
-    /* HEADER */
-
-    .dashboard-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 24px;
-    }
-
-    .dashboard-title {
-        font-size: 28px;
-        font-weight: 700;
-        color: #1E293B;
-        margin-bottom: 4px;
-    }
+    
 
     .dashboard-subtitle {
-        margin: 0;
         color: #64748B;
+    }
+
+    .hero-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 32px;
+        border-radius: 30px;
+        margin-bottom: 30px;
+        background: linear-gradient( 135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.62) );
+        backdrop-filter: blur(18px);
+        box-shadow: 0 15px 40px rgba(15,23,42,0.06);
+    }
+
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .hero-text h1 {
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        color: #0F172A;
+    }
+
+    .hero-text p {
+        font-size: 16px;
+        color: #64748B;
+        margin: 0;
+    }
+
+    .top-nav-tabs {
+        display: flex;
+        gap: 14px;
+    }
+
+    .nav-tab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-weight: 600;
+        background: white;
+        color: #64748B;
+        border: 1px solid #E2E8F0;
+        transition: all 0.3s ease;
+    }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+        }
+
+    .active-tab {
+        background: linear-gradient( 135deg, #8B5CF6, #7C3AED );
+        color: white !important;
+        border: none;
+    }
+
+    .filter-panel {
+        background: rgba(255,255,255,0.65);
+        padding: 22px;
+        border-radius: 24px;
+        min-width: 430px;
     }
 
     .dashboard-filters {
         display: flex;
-        gap: 12px;
-    }
-
-    .custom-select {
-        width: 180px;
-        border-radius: 14px;
-        height: 42px;
-        border: 1px solid #E2E8F0;
-    }
-
-    .apply-btn {
-        background: #8B5CF6;
-        color: white;
-        border-radius: 14px;
-        padding: 0 20px;
-        border: none;
-    }
-
-    /* KPI */
-
-    .kpi-section {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        margin-bottom: 24px;
-    }
-
-    .kpi-card {
-        border-radius: 22px;
-        padding: 20px;
-        display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 16px;
-        box-shadow: 0 10px 24px rgba(15,23,42,0.05);
     }
 
-        .kpi-card h3 {
-            margin: 0;
-            font-size: 28px;
-            font-weight: 700;
-        }
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
 
-        .kpi-card p {
-            margin: 0;
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 700;
             color: #475569;
         }
 
-    .kpi-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 18px;
+    .custom-select {
+        height: 48px;
+        border-radius: 14px;
+        border: 1px solid #E2E8F0;
+        padding: 0 16px;
+        font-weight: 600;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .apply-btn,
+    .reset-btn {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255,255,255,0.7);
-        font-size: 22px;
+        gap: 8px;
+        height: 46px;
+        padding: 0 22px;
+        border-radius: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
     }
 
-    /* COLORS */
+    .apply-btn {
+        background: linear-gradient( 135deg, #8B5CF6, #7C3AED );
+        color: white;
+        border: none;
+    }
+
+    .reset-btn {
+        background: linear-gradient( 135deg, #FFE4E6, #FECDD3 );
+        color: #DC2626;
+    }
+
+        .apply-btn:hover,
+        .reset-btn:hover {
+            transform: translateY(-2px);
+        }
+
+    .custom-select {
+        min-width: 230px;
+        max-width: 260px;
+        border-radius: 14px;
+        height: 44px;
+        padding-right: 42px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .apply-btn {
+        background: linear-gradient( 135deg, #8B5CF6, #7C3AED );
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 22px;
+        font-weight: 600;
+    }
+
+    .reset-btn {
+        background: linear-gradient( 135deg, #FEE2E2, #FECACA );
+        color: #DC2626;
+        text-decoration: none;
+        padding: 10px 22px;
+        border-radius: 14px;
+        font-weight: 600;
+    }
+
+    
+
+    .nav-tab {
+        padding: 10px 20px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 600;
+        color: #64748B;
+        background: white;
+        border: 1px solid #E2E8F0;
+    }
+
+    .active-tab {
+        background: linear-gradient( 135deg, #8B5CF6, #7C3AED );
+        color: white !important;
+    }
+
+    .kpi-section {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 22px;
+        margin-bottom: 28px;
+    }
+
+    .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 26px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+        transition: all 0.35s ease;
+        border: 1px solid rgba(255,255,255,0.45);
+    }
+
+
+    .purple-icon {
+        color: #7C3AED;
+    }
+
+    .blue-icon {
+        color: #2563EB;
+    }
+
+    .green-icon {
+        color: #16A34A;
+    }
+
+    .red-icon {
+        color: #DC2626;
+    }
 
     .lavender {
-        background: #EDE9FE;
+        background: linear-gradient( 135deg, #F3E8FF, #E9D5FF );
     }
 
     .sky {
-        background: #DBEAFE;
+        background: linear-gradient( 135deg, #DBEAFE, #BFDBFE );
     }
 
     .mint {
-        background: #DCFCE7;
+        background: linear-gradient( 135deg, #DCFCE7, #BBF7D0 );
     }
 
     .rose {
-        background: #FFE4E6;
+        background: linear-gradient( 135deg, #FFE4E6, #FECDD3 );
     }
 
-    /* ANALYTICS */
+    .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 26px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+        transition: all 0.35s ease;
+        border: 1px solid rgba(255,255,255,0.45);
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 20px 40px rgba(15,23,42,0.10);
+        }
+
+    .kpi-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        background: rgba(255,255,255,0.75);
+        box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+        backdrop-filter: blur(8px);
+    }
+
+    .kpi-content h3 {
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 6px;
+        color: #0F172A;
+    }
+
+    .kpi-content p {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        color: #475569;
+    }
+
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 120px;
+        height: 120px;
+        background: rgba(255,255,255,0.18);
+        border-radius: 50%;
+        transform: translate(35%, -35%);
+    }
 
     .analytics-layout {
         display: grid;
-        grid-template-columns: 2fr 0.9fr;
+        grid-template-columns: 2fr 1fr;
         gap: 20px;
     }
 
-    .left-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
+    .left-panel,
     .right-panel {
         display: flex;
         flex-direction: column;
         gap: 20px;
     }
 
-    /* CARD */
-
     .dashboard-card {
-        background: rgba(255,255,255,0.75);
-        backdrop-filter: blur(12px);
+        background: rgba(255,255,255,0.82);
+        backdrop-filter: blur(18px);
         border-radius: 24px;
-        padding: 20px;
-        border: 1px solid rgba(226,232,240,0.8);
-        box-shadow: 0 10px 28px rgba(15,23,42,0.06);
-        transition: 0.3s ease;
+        padding: 22px;
+        box-shadow: 0 10px 30px rgba(15,23,42,0.06);
     }
-
-        .dashboard-card:hover {
-            transform: translateY(-4px);
-        }
-
-    /* HEADERS */
 
     .card-header {
         margin-bottom: 16px;
     }
 
         .card-header h5 {
-            margin: 0;
             font-weight: 700;
             color: #1E293B;
         }
 
-    /* CHARTS */
-
     .chart-large {
-        height: 280px;
+        height: 300px;
     }
 
     .chart-medium {
-        height: 240px;
+        height: 260px;
     }
 
     .chart-small {
-        height: 260px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        height: 280px;
     }
 
     canvas {
@@ -651,34 +1002,79 @@
         height: 100% !important;
     }
 
-    /* SUMMARY */
-
-    .summary-card {
-        flex: 1;
-    }
-
-    .summary-list {
+    .activity-list {
         display: flex;
         flex-direction: column;
         gap: 14px;
     }
 
-    .summary-item {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 16px;
-        padding: 16px 18px;
+    .activity-item {
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
+        padding: 14px;
+        border-radius: 16px;
+        background: #F8FAFC;
     }
 
-        .summary-item span {
-            color: #64748B;
+    .activity-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .purple-dot {
+        background: #A78BFA;
+    }
+
+    .empty-state {
+        height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #64748B;
+    }
+
+    .owner-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .owner-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 16px;
+        background: #F8FAFC;
+    }
+
+    .owner-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #DDD6FE;
+        color: #7C3AED;
+        font-weight: 700;
+    }
+
+    .owner-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .owner-info strong {
+            color: #1E293B;
         }
 
-        .summary-item strong {
-            color: #1E293B;
+        .owner-info span {
+            font-size: 13px;
+            color: #64748B;
         }
 
 </style>
