@@ -1,154 +1,126 @@
-﻿<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-@using System.Text.Json
+﻿@using System.Text.Json
 @model ERP.Models.DashboardViewModel
 
 @{
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="modern-dashboard">
 
-        <h2>
-            Welcome, @ViewBag.Username 👋
-        </h2>
+    <!-- HEADER -->
 
-        <a asp-action="LineOfAction"
-           class="btn btn-primary">
-            Open Line Of Action
-        </a>
+    <div class="dashboard-header">
+
+        <div>
+
+            <h2 class="dashboard-title">
+                Enterprise Risk Dashboard
+            </h2>
+
+            <p class="dashboard-subtitle">
+                Risk monitoring and analytics overview
+            </p>
+
+        </div>
+
+        <form method="get" class="dashboard-filters">
+
+            <select name="financialYear" class="form-select custom-select">
+
+                <option value="">Financial Year</option>
+
+                @foreach (var fy in Model.FinancialYears)
+                {
+                    <option value="@fy">@fy</option>
+                }
+
+            </select>
+
+            <select name="businessUnit" class="form-select custom-select">
+
+                <option value="">Business Unit</option>
+
+                @foreach (var bu in Model.BusinessUnits)
+                {
+                    <option value="@bu">@bu</option>
+                }
+
+            </select>
+
+            <button type="submit" class="btn apply-btn">
+                Apply
+            </button>
+
+        </form>
 
     </div>
 
-    <!-- FILTERS -->
+    <!-- KPI -->
 
-    <form method="get">
+    <div class="kpi-section">
 
-        <div class="row mb-4">
+        <div class="kpi-card lavender">
 
-            <div class="col-md-3">
-
-                <label>Financial Year</label>
-
-                <select name="financialYear"
-                        class="form-select">
-
-                    <option value="">All</option>
-
-                    @foreach (var fy in Model.FinancialYears)
-                    {
-                        <option value="@fy">
-                            @fy
-                        </option>
-                    }
-
-                </select>
-
+            <div class="kpi-icon">
+                📊
             </div>
 
-            <div class="col-md-3">
+            <div>
 
-                <label>Business Unit</label>
+                <h3>@Model.TotalRisks</h3>
 
-                <select name="businessUnit"
-                        class="form-select">
-
-                    <option value="">All</option>
-
-                    @foreach (var bu in Model.BusinessUnits)
-                    {
-                        <option value="@bu">
-                            @bu
-                        </option>
-                    }
-
-                </select>
-
-            </div>
-
-            <div class="col-md-2 d-flex align-items-end">
-
-                <button type="submit"
-                        class="btn btn-success w-100">
-                    Apply
-                </button>
+                <p>Total Risks</p>
 
             </div>
 
         </div>
 
-    </form>
+        <div class="kpi-card sky">
 
-    <!-- KPI CARDS -->
+            <div class="kpi-icon">
+                ⏳
+            </div>
 
+            <div>
 
-    <!-- CHARTS -->
+                <h3>@Model.PendingApprovals</h3>
 
-    <div class="row g-4">
-
-        <!-- Business Unit Chart -->
-
-        <div class="col-lg-4 col-md-6">
-
-            <div class="card shadow-sm border-0 h-100">
-
-                <div class="card-body">
-
-                    <h5 class="card-title mb-3">
-                        Risks By Business Unit
-                    </h5>
-
-                    <div class="chart-container">
-                        <canvas id="businessChart"></canvas>
-                    </div>
-
-                </div>
+                <p>Pending Risks</p>
 
             </div>
 
         </div>
 
-        <!-- Quarter Chart -->
+        <div class="kpi-card mint">
 
-        <div class="col-lg-4 col-md-6">
+            <div class="kpi-icon">
+                ✅
+            </div>
 
-            <div class="card shadow-sm border-0 h-100">
+            <div>
 
-                <div class="card-body">
+                <h3>@Model.ApprovedRisks</h3>
 
-                    <h5 class="card-title mb-3">
-                        Risks By Quarter
-                    </h5>
-
-                    <div class="chart-container">
-                        <canvas id="quarterChart"></canvas>
-                    </div>
-
-                </div>
+                <p>Approved Risks</p>
 
             </div>
 
         </div>
 
-        <!-- Function Chart -->
+        <div class="kpi-card rose">
 
-        <div class="col-lg-4 col-md-12">
+            <div class="kpi-icon">
+                ❌
+            </div>
 
-            <div class="card shadow-sm border-0 h-100">
+            <div>
 
-                <div class="card-body">
+                <h3>@Model.RejectedRisks</h3>
 
-                    <h5 class="card-title mb-3">
-                        Risks By Function
-                    </h5>
-
-                    <div class="chart-container">
-                        <canvas id="functionChart"></canvas>
-                    </div>
-
-                </div>
+                <p>Rejected Risks</p>
 
             </div>
 
@@ -156,131 +128,557 @@
 
     </div>
 
+    <!-- ANALYTICS -->
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <div class="analytics-layout">
 
-    <script>
+        <!-- LEFT -->
 
-        // =========================
-        // Business Unit Chart
-        // =========================
+        <div class="left-panel">
 
-        new Chart(document.getElementById('businessChart'), {
+            <!-- LINE -->
 
-            type: 'bar',
+            <div class="dashboard-card">
 
-            data: {
+                <div class="card-header">
 
-                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Keys)),
+                    <h5>Business Unit Risk Trend</h5>
 
-                datasets: [{
+                </div>
 
-                    label: 'Total Risks',
+                <div class="chart-large">
 
-                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Values)),
+                    <canvas id="businessChart"></canvas>
 
-                    borderWidth: 1,
-                    borderRadius: 6
-                }]
+                </div>
+
+            </div>
+
+            <!-- BAR -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <h5>Function Distribution</h5>
+
+                </div>
+
+                <div class="chart-medium">
+
+                    <canvas id="functionChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <div class="right-panel">
+
+            <!-- DONUT -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <h5>Quarter Distribution</h5>
+
+                </div>
+
+                <div class="chart-small">
+
+                    <canvas id="quarterChart"></canvas>
+
+                </div>
+
+            </div>
+
+            <!-- SUMMARY -->
+
+            <div class="dashboard-card summary-card">
+
+                <div class="card-header">
+
+                    <h5>Risk Summary</h5>
+
+                </div>
+
+                <div class="summary-list">
+
+                    <div class="summary-item">
+
+                        <span>Total Risks</span>
+
+                        <strong>@Model.TotalRisks</strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Approved</span>
+
+                        <strong>@Model.ApprovedRisks</strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Pending</span>
+
+                        <strong>@Model.PendingApprovals</strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Rejected</span>
+
+                        <strong>@Model.RejectedRisks</strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    Chart.register(ChartDataLabels);
+
+    // LINE CHART
+
+    new Chart(document.getElementById('businessChart'), {
+
+        type: 'line',
+
+        data: {
+
+            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Keys)),
+
+            datasets: [{
+
+                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByBusinessUnit.Values)),
+
+                borderColor: '#8B5CF6',
+
+                backgroundColor: 'rgba(196,181,253,0.25)',
+
+                fill: true,
+
+                tension: 0.4,
+
+                borderWidth: 3,
+
+                pointRadius: 5,
+
+                pointHoverRadius: 7,
+
+                pointBackgroundColor: '#8B5CF6',
+
+                pointBorderColor: '#ffffff',
+
+                pointBorderWidth: 3
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                datalabels: {
+
+                    align: 'top',
+
+                    color: '#7C3AED',
+
+                    font: {
+
+                        weight: 'bold'
+                    }
+                }
             },
 
-            options: {
+            scales: {
 
-                responsive: true,
-                maintainAspectRatio: false,
+                x: {
 
-                plugins: {
-                    legend: {
+                    grid: {
                         display: false
                     }
                 },
 
-                scales: {
-                    y: {
-                        beginAtZero: true
+                y: {
+
+                    beginAtZero: true,
+
+                    grid: {
+
+                        color: '#E2E8F0'
                     }
                 }
             }
-        });
+        }
+    });
 
-        // =========================
-        // Quarter Chart
-        // =========================
+    // DONUT
 
-        new Chart(document.getElementById('quarterChart'), {
+    new Chart(document.getElementById('quarterChart'), {
 
-            type: 'pie',
+        type: 'doughnut',
 
-            data: {
+        data: {
 
-                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Keys)),
+            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Keys)),
 
-                datasets: [{
+            datasets: [{
 
-                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Values))
-                }]
+                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByQuarter.Values)),
+
+                borderWidth: 2,
+
+                backgroundColor: [
+
+                    '#C4B5FD',
+                    '#93C5FD',
+                    '#86EFAC',
+                    '#FDA4AF'
+                ]
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: '70%',
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom'
+                },
+
+                datalabels: {
+
+                    color: '#475569',
+
+                    font: {
+
+                        weight: 'bold'
+                    }
+                }
+            }
+        }
+    });
+
+    // BAR CHART
+
+    new Chart(document.getElementById('functionChart'), {
+
+        type: 'bar',
+
+        data: {
+
+            labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Keys)),
+
+            datasets: [{
+
+                data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Values)),
+
+                borderWidth: 2,
+
+                borderRadius: 14,
+
+                backgroundColor: [
+
+                    '#C4B5FD',
+                    '#93C5FD',
+                    '#86EFAC',
+                    '#FDA4AF'
+                ]
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                datalabels: {
+
+                    anchor: 'end',
+
+                    align: 'top',
+
+                    color: '#334155',
+
+                    font: {
+
+                        weight: 'bold'
+                    }
+                }
             },
 
-            options: {
+            scales: {
 
-                responsive: true,
-                maintainAspectRatio: false,
+                x: {
 
-                plugins: {
-                    legend: {
-                        position: 'bottom'
+                    grid: {
+                        display: false
+                    }
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    grid: {
+
+                        color: '#E2E8F0'
                     }
                 }
             }
-        });
+        }
+    });
 
-        // =========================
-        // Function Chart
-        // =========================
+</script>
 
-        new Chart(document.getElementById('functionChart'), {
+<style>
 
-            type: 'doughnut',
+    body {
+        background: #F8FAFC;
+    }
 
-            data: {
+    /* MAIN */
 
-                labels: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Keys)),
+    .modern-dashboard {
+        padding: 22px;
+    }
 
-                datasets: [{
+    /* HEADER */
 
-                    data: @Html.Raw(JsonSerializer.Serialize(Model.RisksByFunction.Values))
-                }]
-            },
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
 
-            options: {
+    .dashboard-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 4px;
+    }
 
-                responsive: true,
-                maintainAspectRatio: false,
+    .dashboard-subtitle {
+        margin: 0;
+        color: #64748B;
+    }
 
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
+    .dashboard-filters {
+        display: flex;
+        gap: 12px;
+    }
 
-    </script>
+    .custom-select {
+        width: 180px;
+        border-radius: 14px;
+        height: 42px;
+        border: 1px solid #E2E8F0;
+    }
 
-    <style>
+    .apply-btn {
+        background: #8B5CF6;
+        color: white;
+        border-radius: 14px;
+        padding: 0 20px;
+        border: none;
+    }
 
-        .chart-container {
-            position: relative;
-            height: 320px;
-            width: 100%;
+    /* KPI */
+
+    .kpi-section {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .kpi-card {
+        border-radius: 22px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 10px 24px rgba(15,23,42,0.05);
+    }
+
+        .kpi-card h3 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
         }
 
-        .card {
-            border-radius: 14px;
+        .kpi-card p {
+            margin: 0;
+            color: #475569;
         }
 
-        .card-title {
-            font-weight: 600;
+    .kpi-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.7);
+        font-size: 22px;
+    }
+
+    /* COLORS */
+
+    .lavender {
+        background: #EDE9FE;
+    }
+
+    .sky {
+        background: #DBEAFE;
+    }
+
+    .mint {
+        background: #DCFCE7;
+    }
+
+    .rose {
+        background: #FFE4E6;
+    }
+
+    /* ANALYTICS */
+
+    .analytics-layout {
+        display: grid;
+        grid-template-columns: 2fr 0.9fr;
+        gap: 20px;
+    }
+
+    .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* CARD */
+
+    .dashboard-card {
+        background: rgba(255,255,255,0.75);
+        backdrop-filter: blur(12px);
+        border-radius: 24px;
+        padding: 20px;
+        border: 1px solid rgba(226,232,240,0.8);
+        box-shadow: 0 10px 28px rgba(15,23,42,0.06);
+        transition: 0.3s ease;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
         }
 
-    </style>
+    /* HEADERS */
+
+    .card-header {
+        margin-bottom: 16px;
+    }
+
+        .card-header h5 {
+            margin: 0;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+    /* CHARTS */
+
+    .chart-large {
+        height: 280px;
+    }
+
+    .chart-medium {
+        height: 240px;
+    }
+
+    .chart-small {
+        height: 260px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    /* SUMMARY */
+
+    .summary-card {
+        flex: 1;
+    }
+
+    .summary-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .summary-item {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .summary-item span {
+            color: #64748B;
+        }
+
+        .summary-item strong {
+            color: #1E293B;
+        }
+
+</style>
