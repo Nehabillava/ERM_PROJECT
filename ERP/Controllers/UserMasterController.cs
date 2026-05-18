@@ -1,6 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ERP.Models;
+using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
-using ERP.Models;
+using System.Security.Cryptography;
+using System.Text;
+
+
 
 namespace ERP.Controllers
 {
@@ -119,6 +123,9 @@ namespace ERP.Controllers
         // =========================
         // SAVE USER
         // =========================
+        // =========================
+        // SAVE USER
+        // =========================
         [HttpPost]
         public async Task<IActionResult> Save(UserMasterModel model)
         {
@@ -128,21 +135,55 @@ namespace ERP.Controllers
                 return RedirectToAction("Index", "Dashboard");
 
             using var conn = new MySqlConnection(_connString);
+
             await conn.OpenAsync();
 
+            // HASH PASSWORD
+
+            string hashedPassword = Convert.ToHexString(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(model.Password ?? "")
+                )
+            ).ToLower();
+
             var cmd = new MySqlCommand(@"
-                INSERT INTO user_master 
-                (Username, Password, Role, Status, LoginType, FullName, Email, Mobile)
-                VALUES 
-                (@Username, @Password, @Role, @Status, @LoginType, @FullName, @Email, @Mobile)", conn);
+        INSERT INTO user_master 
+        (
+            Username,
+            Password,
+            Role,
+            Status,
+            LoginType,
+            FullName,
+            Email,
+            Mobile
+        )
+        VALUES 
+        (
+            @Username,
+            @Password,
+            @Role,
+            @Status,
+            @LoginType,
+            @FullName,
+            @Email,
+            @Mobile
+        )", conn);
 
             cmd.Parameters.AddWithValue("@Username", model.Username ?? "");
-            cmd.Parameters.AddWithValue("@Password", model.Password ?? "");
+
+            cmd.Parameters.AddWithValue("@Password", hashedPassword);
+
             cmd.Parameters.AddWithValue("@Role", model.Role ?? "");
+
             cmd.Parameters.AddWithValue("@Status", model.Status ?? "Active");
+
             cmd.Parameters.AddWithValue("@LoginType", "Custom");
+
             cmd.Parameters.AddWithValue("@FullName", model.FullName ?? "");
+
             cmd.Parameters.AddWithValue("@Email", model.Email ?? "");
+
             cmd.Parameters.AddWithValue("@Mobile", model.Mobile ?? "");
 
             await cmd.ExecuteNonQueryAsync();

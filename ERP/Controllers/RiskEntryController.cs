@@ -389,6 +389,12 @@ END DESC
         // ===================== CREATE =====================
         public async Task<IActionResult> Create()
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin" && role != "RiskOfficer")
+            {
+                return RedirectToAction("Index");
+            }
             var username = HttpContext.Session.GetString("Username");
 
             if (string.IsNullOrEmpty(username))
@@ -509,6 +515,12 @@ reader["BUName"].ToString()
         [HttpPost]
         public async Task<IActionResult> Save(RiskEntryModel model)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin" && role != "RiskOfficer")
+            {
+                return RedirectToAction("Index");
+            }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
@@ -584,6 +596,12 @@ VALUES
 
         public async Task<IActionResult> Edit(int id)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin" && role != "RiskOwner")
+            {
+                return RedirectToAction("Index");
+            }
             var risk = await GetRiskById(id);
 
     List<string> companies = new();
@@ -679,6 +697,12 @@ WHERE Status='Active'
         [HttpPost]
         public async Task<IActionResult> Edit(RiskEntryModel model)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin" && role != "RiskOwner")
+            {
+                return RedirectToAction("Index");
+            }
             using var conn =
                 new MySqlConnection(_connString);
 
@@ -813,6 +837,14 @@ WHERE Status='Active'
         // ===================== UPDATE STATUS =====================
         public async Task<IActionResult> UpdateStatus(int id)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin"
+                && role != "RiskOwner"
+                && role != "RiskChampion")
+            {
+                return RedirectToAction("Index");
+            }
             var risk = await GetRiskById(id);
 
             List<RiskStatusHistoryModel> history = new();
@@ -886,6 +918,14 @@ WHERE Status='Active'
     string remarks,
     IFormFile? attachment)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin"
+                && role != "RiskOwner"
+                && role != "RiskChampion")
+            {
+                return RedirectToAction("Index");
+            }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
@@ -982,6 +1022,12 @@ VALUES
 
         public async Task<IActionResult> QuarterlyUpdate(int id)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+if (role != "Admin" && role != "RiskChampion")
+{
+    return RedirectToAction("Index");
+}
             var risk = await GetRiskById(id);
 
             List<RiskQuarterlyUpdateModel> history = new();
@@ -1077,6 +1123,12 @@ VALUES
         public async Task<IActionResult> QuarterlyUpdate(
     RiskQuarterlyUpdateModel model)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin" && role != "RiskChampion")
+            {
+                return RedirectToAction("Index");
+            }
             using var conn =
                 new MySqlConnection(_connString);
 
@@ -1184,6 +1236,12 @@ VALUES
         // ===================== DELETE =====================
         public async Task<IActionResult> Delete(int id)
         {
+            var role = HttpContext.Session.GetString("Role");
+
+            if (role != "Admin")
+            {
+                return RedirectToAction("Index");
+            }
             using var conn = new MySqlConnection(_connString);
 
             await conn.OpenAsync();

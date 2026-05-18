@@ -48,12 +48,45 @@ namespace ERP.Controllers
             string loginType = reader.GetString("LoginType");
             string? dbPassword = reader.IsDBNull(reader.GetOrdinal("Password")) ? null : reader.GetString("Password");
             string status = reader.GetString("Status");
-            string role = reader.IsDBNull(reader.GetOrdinal("Role"))
-            ? ""
-            : reader.GetString("Role");
             int failedAttempts = reader.GetInt32("FailedAttempts");
             bool isLocked = reader.GetBoolean("IsLocked");
             await reader.CloseAsync();
+            // GET ROLE FROM USER PERMISSION TABLE
+
+            string role = "";
+
+            using (var roleCmd = new MySqlCommand(@"
+    SELECT Role
+    FROM UserPermission
+    WHERE UserId = @UserId
+    LIMIT 1
+", conn))
+            {
+                roleCmd.Parameters.AddWithValue("@UserId", userId);
+
+                var result = await roleCmd.ExecuteScalarAsync();
+
+                if (result != null)
+                {
+                    role = result.ToString() ?? "";
+
+                    if (role == "O")
+                        role = "RiskOwner";
+
+                    else if (role == "C")
+                        role = "RiskChampion";
+
+                    else if (role == "N")
+                        role = "RiskOfficer";
+
+                    else if (role == "V")
+                        role = "Viewer";
+                }
+                if (model.Username.ToLower() == "admin")
+                {
+                    role = "Admin";
+                }
+            }
 
             // Check if locked
             if (isLocked)

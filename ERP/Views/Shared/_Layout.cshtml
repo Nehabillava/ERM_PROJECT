@@ -1,4 +1,9 @@
-﻿
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    var username = Context.Session.GetString("Username");
+    var role = Context.Session.GetString("Role");
+}
 <!DOCTYPE html>
 <html>
 <head>
@@ -305,7 +310,7 @@
         margin-top:2px;
         font-weight:600;
     ">
-                        Administrator
+                        @role
                     </div>
 
                 </div>
@@ -322,7 +327,7 @@
                     View Profile
                 </a>
 
-                <a href="/Dashboard/Logout">
+                <a href="/Login/Logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     Logout
                 </a>

@@ -1,5 +1,9 @@
 ﻿@model List<ERP.Models.RiskEntryModel>
+@using Microsoft.AspNetCore.Http
 
+@{
+    var role = Context.Session.GetString("Role");
+}
 <style>
     body {
         background: #f4f6fb;
@@ -343,14 +347,52 @@
                         <button class="action-btn" onclick="toggleMenu(this)">⋮</button>
 
                         <div class="dropdown">
-                            <a href="/RiskEntry/View/@item.RiskId">View</a>
-                            <a href="/RiskEntry/Edit/@item.RiskId">Edit</a>
-                            <a href="/RiskEntry/QuarterlyUpdate/@item.RiskId">Quarter Update</a>
-                            <a href="/RiskEntry/UpdateStatus/@item.RiskId">Update Status</a>
 
-                            <div class="divider"></div>
+                            <!-- VIEW -->
+                            <a href="/RiskEntry/View/@item.RiskId">
+                                👁 View
+                            </a>
 
-                            <a href="/RiskEntry/Delete/@item.RiskId" class="delete">Delete</a>
+                            <!-- EDIT -->
+                            @if (role == "Admin" || role == "RiskOwner")
+                            {
+                                <a href="/RiskEntry/Edit/@item.RiskId">
+                                    ✏ Edit
+                                </a>
+                            }
+
+                            <!-- QUARTER UPDATE -->
+                            @if (role == "Admin" || role == "RiskChampion")
+                            {
+                                <a href="/RiskEntry/QuarterlyUpdate/@item.RiskId">
+                                    📅 Quarter Update
+                                </a>
+                            }
+
+                            <!-- UPDATE STATUS -->
+                            @if (role == "Admin"
+                                                    || role == "RiskOwner"
+                                                    || role == "RiskChampion")
+                            {
+                                <a href="/RiskEntry/UpdateStatus/@item.RiskId">
+                                    🔄 Update Status
+                                </a>
+                            }
+
+                            <!-- DELETE -->
+                            @if (role == "Admin")
+                            {
+                                <div class="divider"></div>
+
+                                <a href="/RiskEntry/Delete/@item.RiskId"
+                                   class="delete"
+                                   onclick="return confirm('Are you sure you want to delete this risk?')">
+
+                                    🗑 Delete
+
+                                </a>
+                            }
+
                         </div>
 
                     </td>
@@ -589,12 +631,12 @@
         let totalPages =
             Math.ceil(filteredRows.length / rowsPerPage);
 
-        if(currentPage < totalPages){
+            if(currentPage < totalPages){
 
-            currentPage++;
-            h
-            renderTable();
-        }
+        currentPage++;
+
+        renderTable();
+    }
     });
 
     // INITIAL LOAD
