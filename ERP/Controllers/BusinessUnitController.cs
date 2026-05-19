@@ -1,9 +1,7 @@
 ﻿using ERP.Models;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
-using System.Net.NetworkInformation;
-using System.Runtime.InteropServices.JavaScript;
-using System.Xml.Linq;
+
 
 namespace ERP.Controllers
 {
@@ -30,7 +28,9 @@ namespace ERP.Controllers
                 return RedirectToAction("Index", "Login");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
 
             var list = new List<BusinessUnitModel>();
 
@@ -63,6 +63,25 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> Save(BusinessUnitModel model)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (role != "Admin")
+            {
+                return Unauthorized();
+            }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
@@ -115,6 +134,23 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateStatus([FromBody] BusinessUnitModel model)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return Unauthorized();
+            }
+
+            var role =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (role != "Admin")
+            {
+                return Unauthorized();
+            }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 
@@ -133,8 +169,28 @@ namespace ERP.Controllers
         // =============================
         // DELETE
         // =============================
+        [HttpPost]
         public async Task<IActionResult> Delete(string id)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (role != "Admin")
+            {
+                return Unauthorized();
+            }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
 

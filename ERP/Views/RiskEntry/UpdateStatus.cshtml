@@ -642,20 +642,20 @@
                             string badgeClass = "badge-pending";
                             string badgeText = "Pending Approval";
 
-                            if (h.ApprovalStatus == "Approved")
+                            if ((h.ApprovalStatus ?? "").Trim().ToLower() == "approved")
                             {
                                 badgeClass = "badge-approved";
                                 badgeText = "Approved";
                             }
-                            else if (h.ApprovalStatus == "Rejected")
+                            else if ((h.ApprovalStatus ?? "").Trim().ToLower() == "rejected")
                             {
                                 badgeClass = "badge-rejected";
                                 badgeText = "Rejected";
                             }
 
                             var displayDate =
-                                (h.ApprovalStatus == "Approved" ||
-                                h.ApprovalStatus == "Rejected")
+                            ((h.ApprovalStatus ?? "").Trim().ToLower() == "approved" ||
+                            (h.ApprovalStatus ?? "").Trim().ToLower() == "rejected")
                                 ? h.ApprovedDate
                                 : h.UpdatedDate;
 

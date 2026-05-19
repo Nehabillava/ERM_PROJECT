@@ -24,10 +24,26 @@ namespace ERP.Controllers
             string search = "",
             int page = 1)
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
+
 
             int pageSize = 10;
 
@@ -112,10 +128,25 @@ namespace ERP.Controllers
         // =========================
         public IActionResult Create()
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
 
             return View();
         }
@@ -129,10 +160,25 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> Save(UserMasterModel model)
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
 
             using var conn = new MySqlConnection(_connString);
 
@@ -197,10 +243,25 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
 
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
@@ -212,9 +273,10 @@ namespace ERP.Controllers
 
             checkCmd.Parameters.AddWithValue("@id", id);
 
-            var username = (string?)await checkCmd.ExecuteScalarAsync();
+            var dbUsername =
+    (string?)await checkCmd.ExecuteScalarAsync();
 
-            if (username == "admin")
+            if (dbUsername == "admin")
                 return RedirectToAction("Index");
 
             var cmd = new MySqlCommand(
@@ -234,10 +296,25 @@ namespace ERP.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
 
             UserMasterModel user = new();
 
@@ -251,6 +328,7 @@ namespace ERP.Controllers
                FullName,
                Email,
                Mobile,
+               Role,
                Status
         FROM user_master
         WHERE UserId=@id", conn);
@@ -266,6 +344,8 @@ namespace ERP.Controllers
                 user.FullName = reader["FullName"]?.ToString();
                 user.Email = reader["Email"]?.ToString();
                 user.Mobile = reader["Mobile"]?.ToString();
+                user.Role =
+    reader["Role"]?.ToString();
                 user.Status = reader["Status"]?.ToString();
             }
 
@@ -279,15 +359,31 @@ namespace ERP.Controllers
         [HttpPost]
         public async Task<IActionResult> Update(UserMasterModel model)
         {
-            var role = HttpContext.Session.GetString("Role");
+            var username =
+    HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var role =
+                HttpContext.Session.GetString("Role");
 
             if (role != "Admin")
-                return RedirectToAction("Index", "Dashboard");
+            {
+                return Unauthorized();
+            }
+
+
+
 
             using var conn = new MySqlConnection(_connString);
 
             await conn.OpenAsync();
-
+                
             var cmd = new MySqlCommand(@"
         UPDATE user_master
         SET

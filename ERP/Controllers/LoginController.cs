@@ -55,6 +55,27 @@ namespace ERP.Controllers
 
             string role = "";
 
+            string buName = "";
+
+            using (var buCmd = new MySqlCommand(@"
+SELECT b.BUName
+FROM UserPermission up
+INNER JOIN BU_Master b
+ON up.BUId = b.BUId
+WHERE up.UserId = @UserId
+LIMIT 1
+", conn))
+            {
+                buCmd.Parameters.AddWithValue("@UserId", userId);
+
+                var result = await buCmd.ExecuteScalarAsync();
+
+                if (result != null)
+                {
+                    buName = result.ToString() ?? "";
+                }
+            }
+
             using (var roleCmd = new MySqlCommand(@"
     SELECT Role
     FROM UserPermission
@@ -85,6 +106,7 @@ namespace ERP.Controllers
                 if (model.Username.ToLower() == "admin")
                 {
                     role = "Admin";
+                    buName = "";
                 }
             }
 
@@ -105,7 +127,8 @@ namespace ERP.Controllers
 
             // Verify password
             string hashedInput = HashPassword(model.Password);
-            if (dbPassword != hashedInput)
+            if (string.IsNullOrEmpty(dbPassword)
+    || dbPassword != hashedInput)
             {
                 failedAttempts++;
 
@@ -131,8 +154,18 @@ namespace ERP.Controllers
 
             // Save session
             HttpContext.Session.SetInt32("UserId", userId);
-            HttpContext.Session.SetString("Username", model.Username);
-            HttpContext.Session.SetString("Role", role);
+
+            HttpContext.Session.SetString(
+                "Username",
+                model.Username);
+
+            HttpContext.Session.SetString(
+                "Role",
+                role);
+
+            HttpContext.Session.SetString(
+                "BU",
+                buName);
 
             return RedirectToAction("Index", "Dashboard");
         }

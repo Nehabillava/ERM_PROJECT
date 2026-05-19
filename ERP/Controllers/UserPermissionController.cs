@@ -20,6 +20,25 @@ namespace ERP.Controllers
             string bu = "",
             int page = 1)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var sessionRole =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (sessionRole != "Admin")
+            {
+                return Unauthorized();
+            }
             int pageSize = 10;
 
             List<UserPermissionModel> permissions = new();
@@ -205,6 +224,25 @@ namespace ERP.Controllers
             string buId,
             string role)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var sessionRole =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (sessionRole != "Admin")
+            {
+                return Unauthorized();
+            }
             using var conn =
                 new MySqlConnection(_connString);
 
@@ -267,9 +305,28 @@ namespace ERP.Controllers
             return RedirectToAction("Index");
         }
 
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var sessionRole =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (sessionRole != "Admin")
+            {
+                return Unauthorized();
+            }
             using var conn =
                 new MySqlConnection(_connString);
 
@@ -373,6 +430,25 @@ namespace ERP.Controllers
 [HttpGet]
 public async Task<IActionResult> Create()
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var sessionRole =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (sessionRole != "Admin")
+            {
+                return Unauthorized();
+            }
             ViewBag.Users = await GetUsers();
 
             ViewBag.BusinessUnits =
@@ -386,6 +462,25 @@ public async Task<IActionResult> Create()
 [HttpGet]
 public async Task<IActionResult> Edit(int id)
         {
+            var username =
+    HttpContext.Session.GetString(
+        "Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Login");
+            }
+
+            var sessionRole =
+                HttpContext.Session.GetString(
+                    "Role");
+
+            if (sessionRole != "Admin")
+            {
+                return Unauthorized();
+            }
             UserPermissionModel model = new();
 
             using var conn =

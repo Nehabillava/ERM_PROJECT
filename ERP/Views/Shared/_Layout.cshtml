@@ -360,30 +360,36 @@
 
             </a>
 
+        
         </div>
 
         <!-- MASTER -->
 
-        <div class="menu-group">
+            @if (role == "Admin")
+            {
+                <div class="menu-group">
 
-            <div class="group-title">
-                MASTER
-            </div>
+                    <div class="group-title">
+                        MASTER
+                    </div>
 
-            <a href="/BusinessUnit/Index"
-               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "BusinessUnit" ? "active" : "")">
+                    <a href="/BusinessUnit/Index"
+                       class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "BusinessUnit" ? "active" : "")">
 
-                <div class="menu-icon">
-                    <i class="fa-solid fa-building"></i>
+                        <div class="menu-icon">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                        <div class="menu-text">
+                            Business Unit
+                        </div>
+
+                    </a>
+
                 </div>
+            }
 
-                <div class="menu-text">
-                    Business Unit
-                </div>
-
-            </a>
-
-        </div>
+        
 
         <!-- RISKS -->
 
@@ -406,58 +412,67 @@
 
             </a>
 
-            <a href="/RiskApproval/Pending"
-               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RiskApproval" ? "active" : "")">
+            @if (role == "Admin"
+                        || role == "RiskChampion")
+            {
+                <a href="/RiskApproval/Pending"
+                   class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RiskApproval" ? "active" : "")">
 
-                <div class="menu-icon">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
+                    <div class="menu-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
 
-                <div class="menu-text">
-                    Pending Approvals
-                </div>
+                    <div class="menu-text">
+                        Pending Approvals
+                    </div>
 
-            </a>
+                </a>
+            }
 
         </div>
 
         <!-- USERS -->
 
-        <div class="menu-group">
 
-            <div class="group-title">
-                USERS
-            </div>
+            @if (role == "Admin")
+            {
+                <div class="menu-group">
 
-            <a href="/UserMaster/Index"
-               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserMaster" ? "active" : "")">
+                    <div class="group-title">
+                        USERS
+                    </div>
 
-                <div class="menu-icon">
-                    <i class="fa-solid fa-users"></i>
+                    <a href="/UserMaster/Index"
+                       class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserMaster" ? "active" : "")">
+
+                        <div class="menu-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+
+                        <div class="menu-text">
+                            User Master
+                        </div>
+
+                    </a>
+
+                    <a href="/UserPermission/Index"
+                       class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserPermission" ? "active" : "")">
+
+                        <div class="menu-icon">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+
+                        <div class="menu-text">
+                            User Permission
+                        </div>
+
+                    </a>
+
                 </div>
+            }
 
-                <div class="menu-text">
-                    User Master
-                </div>
-
-            </a>
-
-            <a href="/UserPermission/Index"
-               class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserPermission" ? "active" : "")">
-
-                <div class="menu-icon">
-                    <i class="fa-solid fa-user-lock"></i>
-                </div>
-
-                <div class="menu-text">
-                    User Permission
-                </div>
-
-            </a>
-
-        </div>
-
-    </div>
+            
+</div>
 
     <!-- CONTENT -->
 

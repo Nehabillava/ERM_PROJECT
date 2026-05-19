@@ -636,7 +636,7 @@ namespace ERP.Controllers
                                     RiskDescription =
                                         reader["RiskDescription"]?.ToString(),
 
-                                    LineOfAction = 
+                                    LineOfAction =
                                         reader["LineOfAction"]?.ToString(),
 
                                     RiskOwner =

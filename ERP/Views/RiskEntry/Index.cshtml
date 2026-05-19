@@ -281,7 +281,16 @@
 <!-- TOOLBAR -->
 <div class="toolbar">
     <input type="text" class="search" placeholder="Search..." id="searchBox">
-    <a href="/RiskEntry/Create" class="add-btn">+ Add Risk</a>
+    @if (role == "Admin"
+        || role == "RiskChampion")
+    {
+        <a href="/RiskEntry/Create"
+           class="add-btn">
+
+            + Add Risk
+
+        </a>
+    }
 </div>
 
 <!-- TABLE -->
@@ -350,14 +359,15 @@
 
                             <!-- VIEW -->
                             <a href="/RiskEntry/View/@item.RiskId">
-                                👁 View
+                                View
                             </a>
 
                             <!-- EDIT -->
-                            @if (role == "Admin" || role == "RiskOwner")
+                            @if (role == "Admin"
+                                                    || role == "RiskChampion")
                             {
                                 <a href="/RiskEntry/Edit/@item.RiskId">
-                                    ✏ Edit
+                                    Edit
                                 </a>
                             }
 
@@ -365,22 +375,23 @@
                             @if (role == "Admin" || role == "RiskChampion")
                             {
                                 <a href="/RiskEntry/QuarterlyUpdate/@item.RiskId">
-                                    📅 Quarter Update
+                                    Quarter Update
                                 </a>
                             }
 
                             <!-- UPDATE STATUS -->
                             @if (role == "Admin"
-                                                    || role == "RiskOwner"
-                                                    || role == "RiskChampion")
+                                                    || role == "RiskChampion"
+                                                    || role == "RiskOwner")
                             {
                                 <a href="/RiskEntry/UpdateStatus/@item.RiskId">
-                                    🔄 Update Status
+                                    Update Status
                                 </a>
                             }
 
                             <!-- DELETE -->
-                            @if (role == "Admin")
+                            @if (role == "Admin"
+                                                    || role == "RiskChampion")
                             {
                                 <div class="divider"></div>
 
@@ -388,7 +399,7 @@
                                    class="delete"
                                    onclick="return confirm('Are you sure you want to delete this risk?')">
 
-                                    🗑 Delete
+                                    Delete
 
                                 </a>
                             }

@@ -1,4 +1,10 @@
-﻿@model List<ERP.Models.RiskStatusHistoryModel>
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    var role =
+        Context.Session.GetString("Role");
+}
+@model List<ERP.Models.RiskStatusHistoryModel>
 
 @{
     ViewData["Title"] = "Pending Status Approvals";
@@ -373,9 +379,12 @@
 
                     <select name="company">
 
-                        <option value="">
-                            All Business Units
-                        </option>
+                        @if (role == "Admin")
+                        {
+                            <option value="">
+                                All Business Units
+                            </option>
+                        }
 
                         @foreach (var bu in ViewBag.BusinessUnits)
                         {
@@ -585,29 +594,54 @@
                             <textarea name="remarks"
                                   placeholder="Approval remarks (optional)"></textarea>
 
-                            <div class="action-buttons">
+                            @if (role == "Admin"
+                                                    || role == "RiskChampion")
+                            {
+                                <div class="action-buttons">
 
-                                <button type="submit"
-                                        formaction="/RiskApproval/Approve"
-                                        class="approve-btn">
+                                    <button type="submit"
+                                            formaction="/RiskApproval/Approve"
+                                            class="approve-btn">
 
-                                    ✓ Approve
+                                        ✓ Approve
 
-                                </button>
+                                    </button>
 
-                                <button type="submit"
-                                        formaction="/RiskApproval/Reject"
-                                        class="reject-btn">
+                                    <button type="submit"
+                                            formaction="/RiskApproval/Reject"
+                                            class="reject-btn">
 
-                                    ✕ Reject
+                                        ✕ Reject
 
-                                </button>
+                                    </button>
 
-                            </div>
+                                </div>
+                            }
 
                         </form>
 
                     </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="approval-card">
+
+            <div class="approval-body">
+
+                <div style="
+                    text-align:center;
+                    padding:40px;
+                    color:#64748b;
+                    font-size:16px;">
+
+                    No pending approvals found.
 
                 </div>
 

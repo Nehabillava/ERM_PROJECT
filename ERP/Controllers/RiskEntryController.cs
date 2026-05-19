@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ERP.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
-using ERP.Models;
+using System.Collections;
 
 namespace ERP.Controllers
 {
@@ -15,7 +16,10 @@ namespace ERP.Controllers
         }
 
         // ===================== INDEX =====================
-        public async Task<IActionResult> Index()
+        
+// ===================== INDEX =====================
+
+public async Task<IActionResult> Index()
         {
             var username =
                 HttpContext.Session.GetString("Username");
@@ -27,6 +31,16 @@ namespace ERP.Controllers
                     "Login");
             }
 
+            // =========================
+            // SESSION
+            // =========================
+
+            var role =
+                HttpContext.Session.GetString("Role");
+
+            var bu =
+                HttpContext.Session.GetString("BU");
+
             List<RiskEntryModel> risks = new();
 
             using var conn =
@@ -34,7 +48,11 @@ namespace ERP.Controllers
 
             await conn.OpenAsync();
 
-            var cmd = new MySqlCommand(@"
+            // =========================
+            // QUERY
+            // =========================
+
+            string query = @"
 
 SELECT
 
@@ -54,9 +72,39 @@ FROM Risk_Master rm
 LEFT JOIN BU_Master bm
 ON rm.Company = bm.BUName
 
-ORDER BY rm.RiskId DESC
+WHERE 1 = 1
 
-", conn);
+";
+
+            // =========================
+            // BU FILTER
+            // =========================
+
+            if (role != "Admin")
+            {
+                query += " AND rm.Company = @BU ";
+            }
+
+            // =========================
+            // ORDER
+            // =========================
+
+            query += " ORDER BY rm.RiskId DESC ";
+
+            // =========================
+            // COMMAND
+            // =========================
+
+            var cmd = new MySqlCommand(query, conn);
+
+            // =========================
+            // PARAMETER
+            // =========================
+
+            if (role != "Admin")
+            {
+                cmd.Parameters.AddWithValue("@BU", bu);
+            }
 
             using var reader =
                 await cmd.ExecuteReaderAsync();
@@ -72,7 +120,7 @@ ORDER BY rm.RiskId DESC
                         reader["FinancialYear"]?.ToString(),
 
                     Company =
-    reader["CompanyName"]?.ToString(),
+                        reader["CompanyName"]?.ToString(),
 
                     Department =
                         reader["Department"]?.ToString(),
@@ -116,12 +164,8 @@ ORDER BY rm.RiskId DESC
                     ReviewFrequency =
                         reader["ReviewFrequency"]?.ToString(),
 
-                    // OFFICIAL APPROVED STATUS
-
                     Status =
                         reader["Status"]?.ToString(),
-
-                    // PENDING STATUS
 
                     PendingCount =
                         reader["PendingCount"] == DBNull.Value
@@ -139,9 +183,23 @@ ORDER BY rm.RiskId DESC
             return View(risks);
         }
 
+
+
         // ===================== VIEW =====================
+
         public async Task<IActionResult> View(int id)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            var role = HttpContext.Session.GetString("Role");
+
+            var bu = HttpContext.Session.GetString("BU");
+            
             RiskEntryModel model = new();
 
             List<RiskQuarterlyUpdateModel> quarterlyUpdates =
@@ -227,6 +285,18 @@ WHERE RiskId=@RiskId
                                 Convert.ToDateTime(reader["TargetDate"]);
                         }
                     }
+                    
+// =========================
+// SECURITY CHECK
+// =========================
+
+if (role != "Admin"
+    && model.Company != bu)
+                    {
+                        return Unauthorized();
+                    }
+
+
                 }
 
                 // =========================
@@ -391,10 +461,13 @@ END DESC
         {
             var role = HttpContext.Session.GetString("Role");
 
-            if (role != "Admin" && role != "RiskOfficer")
+            if (role != "Admin"
+    && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
             }
+            
+            
             var username = HttpContext.Session.GetString("Username");
 
             if (string.IsNullOrEmpty(username))
@@ -417,20 +490,33 @@ END DESC
             // =========================
 
 
-            var cmd = new MySqlCommand(@"
-                SELECT BUName
-                FROM BU_Master
-                WHERE Status='Active'
-", conn);
+            // =========================
+            // LOAD COMPANIES
+            // =========================
 
-            using (var reader = await cmd.ExecuteReaderAsync())
+            if (role == "Admin")
             {
-                while (await reader.ReadAsync())
+                var cmd = new MySqlCommand(@"
+        SELECT BUName
+        FROM BU_Master
+        WHERE Status='Active'
+    ", conn);
+
+                using (var reader = await cmd.ExecuteReaderAsync())
                 {
-            companies.Add(
-reader["BUName"].ToString()
-);
-        }
+                    while (await reader.ReadAsync())
+                    {
+                        companies.Add(
+                            reader["BUName"]?.ToString() ?? ""
+                        );
+                    }
+                }
+            }
+            else
+            {
+                companies.Add(
+                    HttpContext.Session.GetString("BU") ?? ""
+                );
             }
 
             // =========================
@@ -517,9 +603,18 @@ reader["BUName"].ToString()
         {
             var role = HttpContext.Session.GetString("Role");
 
-            if (role != "Admin" && role != "RiskOfficer")
+            if (role != "Admin"
+    && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
+            }
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            if (role == "RiskChampion"
+                && model.Company != bu)
+            {
+                return Unauthorized();
             }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
@@ -596,15 +691,31 @@ VALUES
 
         public async Task<IActionResult> Edit(int id)
         {
+
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
-            if (role != "Admin" && role != "RiskOwner")
+            if (role != "Admin"
+    && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
             }
             var risk = await GetRiskById(id);
 
-    List<string> companies = new();
+            var bu = HttpContext.Session.GetString("BU");
+
+            if (role != "Admin"
+                && risk.Company != bu)
+            {
+                return Unauthorized();
+            }
+
+            List<string> companies = new();
 
     List<string> owners = new List<string>();
 
@@ -619,23 +730,37 @@ VALUES
             // LOAD BUSINESS UNITS
             // =========================
 
-            var companyCmd = new MySqlCommand(@"
-    SELECT BUName
-FROM BU_Master
-WHERE Status='Active'
+            // =========================
+            // LOAD BUSINESS UNITS
+            // =========================
+
+            if (role == "Admin")
+            {
+                var companyCmd = new MySqlCommand(@"
+        SELECT BUName
+        FROM BU_Master
+        WHERE Status='Active'
     ", conn);
 
-            using (var reader =
-                await companyCmd.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
+                using (var reader =
+                    await companyCmd.ExecuteReaderAsync())
                 {
-            companies.Add(
-    reader["BUName"]?.ToString() ?? ""
-);
-        }
+                    while (await reader.ReadAsync())
+                    {
+                        companies.Add(
+                            reader["BUName"]?.ToString() ?? ""
+                        );
+                    }
+                }
+            }
+            else
+            {
+                companies.Add(
+                    HttpContext.Session.GetString("BU") ?? ""
+                );
             }
 
+            
             // =========================
             // LOAD OWNERS
             // =========================
@@ -697,11 +822,33 @@ WHERE Status='Active'
         [HttpPost]
         public async Task<IActionResult> Edit(RiskEntryModel model)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
-            if (role != "Admin" && role != "RiskOwner")
+            if (role != "Admin"
+    && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
+            }
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            var existingRisk = await GetRiskById(model.RiskId);
+            if (role == "RiskChampion"
+    && model.Company != bu)
+            {
+                return Unauthorized();
+            }
+
+            if (role != "Admin"
+                && existingRisk.Company != bu)
+            {
+                return Unauthorized();
             }
             using var conn =
                 new MySqlConnection(_connString);
@@ -837,15 +984,31 @@ WHERE Status='Active'
         // ===================== UPDATE STATUS =====================
         public async Task<IActionResult> UpdateStatus(int id)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
             if (role != "Admin"
-                && role != "RiskOwner"
-                && role != "RiskChampion")
+    && role != "RiskChampion"
+    && role != "RiskOwner")
             {
                 return RedirectToAction("Index");
             }
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            
             var risk = await GetRiskById(id);
+
+            if (role != "Admin"
+                && risk.Company != bu)
+            {
+                return Unauthorized();
+            }
 
             List<RiskStatusHistoryModel> history = new();
 
@@ -918,13 +1081,29 @@ WHERE Status='Active'
     string remarks,
     IFormFile? attachment)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
             if (role != "Admin"
-                && role != "RiskOwner"
-                && role != "RiskChampion")
+    && role != "RiskChampion"
+    && role != "RiskOfficer")
             {
                 return RedirectToAction("Index");
+            }
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            var existingRisk = await GetRiskById(RiskId);
+
+            if (role != "Admin"
+                && existingRisk.Company != bu)
+            {
+                return Unauthorized();
             }
             using var conn = new MySqlConnection(_connString);
             await conn.OpenAsync();
@@ -1022,6 +1201,12 @@ VALUES
 
         public async Task<IActionResult> QuarterlyUpdate(int id)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
 if (role != "Admin" && role != "RiskChampion")
@@ -1029,6 +1214,13 @@ if (role != "Admin" && role != "RiskChampion")
     return RedirectToAction("Index");
 }
             var risk = await GetRiskById(id);
+            var bu = HttpContext.Session.GetString("BU");
+
+            if (role != "Admin"
+                && risk.Company != bu)
+            {
+                return Unauthorized();
+            }
 
             List<RiskQuarterlyUpdateModel> history = new();
 
@@ -1122,12 +1314,29 @@ if (role != "Admin" && role != "RiskChampion")
         [HttpPost]
         public async Task<IActionResult> QuarterlyUpdate(
     RiskQuarterlyUpdateModel model)
+
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
             if (role != "Admin" && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
+            }
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            var existingRisk = await GetRiskById(model.RiskId);
+
+            if (role != "Admin"
+                && existingRisk.Company != bu)
+            {
+                return Unauthorized();
             }
             using var conn =
                 new MySqlConnection(_connString);
@@ -1223,8 +1432,9 @@ VALUES
                 model.ResidualRating ?? "");
 
             cmd.Parameters.AddWithValue(
-                "@CreatedBy",
-                "Admin");
+    "@CreatedBy",
+    HttpContext.Session.GetString("Username")
+    ?? "System");
 
             await cmd.ExecuteNonQueryAsync();
 
@@ -1234,11 +1444,19 @@ VALUES
         }
 
         // ===================== DELETE =====================
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
+            var username = HttpContext.Session.GetString("Username");
+
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
             var role = HttpContext.Session.GetString("Role");
 
-            if (role != "Admin")
+            if (role != "Admin"
+    && role != "RiskChampion")
             {
                 return RedirectToAction("Index");
             }
@@ -1246,6 +1464,15 @@ VALUES
 
             await conn.OpenAsync();
 
+            var risk = await GetRiskById(id);
+
+            var bu = HttpContext.Session.GetString("BU");
+
+            if (role != "Admin"
+                && risk.Company != bu)
+            {
+                return Unauthorized();
+            }
             // =========================
             // DELETE QUARTERLY HISTORY
             // =========================
